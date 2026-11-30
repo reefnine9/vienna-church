@@ -1,94 +1,6 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 
-const newsSegmenter = typeof Intl.Segmenter === 'function'
-  ? new Intl.Segmenter('ko', { granularity: 'sentence' })
-  : null;
-
-// Retain positions in the complete bulletin text so an editor's changes
-// can be applied without replacing unchanged sentences or their line breaks.
-function splitChurchNewsSentences(news) {
-  const found = [];
-  const lines = String(news || '').matchAll(/[^\r\n]+/g);
-  let lineNumber = 0;
-  for (const lineMatch of lines) {
-    const line = lineMatch[0];
-    const prefix = line.match(/^\s*(?:\d+[.)]|[-*•])\s+/)?.[0] || '';
-    const rest = line.slice(prefix.length);
-    const fragments = newsSegmenter
-      ? Array.from(newsSegmenter.segment(rest), part => ({ text: part.segment, start: part.index }))
-      : Array.from(rest.matchAll(/[^.!?。！？]+(?:[.!?。！？]+|$)/g), part => ({ text: part[0], start: part.index }));
-    fragments.forEach((part, index) => {
-      const originalStart = lineMatch.index + prefix.length + part.start;
-      const raw = index === 0 ? prefix + part.text : part.text;
-      const spanStart = index === 0 ? lineMatch.index : originalStart;
-      const lead = raw.length - raw.trimStart().length;
-      const trailing = raw.length - raw.trimEnd().length;
-      const text = raw.slice(lead, raw.length - trailing);
-      if (text) found.push({ text, start: spanStart + lead, end: spanStart + raw.length - trailing, line: lineNumber });
-    });
-    lineNumber++;
-  }
-  return found;
-}
-
-function churchNewsSentenceKey(text) {
-  return text.trim().replace(/^(?:\d+[.)]|[-*•])\s+/, '').replace(/\s+/g, '').replace(/[.!?。！？]+$/, '');
-}
-
-// Compare the saved church news with what the editor typed, NOT with the
-// grammar service's output. This prevents spelling fixes from appearing as
-// deleted and newly added announcements.
-function diffChurchNewsSentences(oldItems, newItems) {
-  const oldKeys = oldItems.map(item => churchNewsSentenceKey(item.text));
-  const newKeys = newItems.map(item => churchNewsSentenceKey(item.text));
-  const rows = oldKeys.length, cols = newKeys.length;
-  const lcs = Array.from({ length: rows + 1 }, () => new Uint16Array(cols + 1));
-  for (let i = rows - 1; i >= 0; i--) {
-    for (let j = cols - 1; j >= 0; j--) {
-      lcs[i][j] = oldKeys[i] === newKeys[j]
-        ? 1 + lcs[i + 1][j + 1]
-        : Math.max(lcs[i + 1][j], lcs[i][j + 1]);
-    }
-  }
-
-  const added = [], removed = [], matched = [], modified = [];
-  let i = 0, j = 0;
-  while (i < rows || j < cols) {
-    if (i < rows && j < cols && oldKeys[i] === newKeys[j]) {
-      matched.push({ oldIndex: i, newIndex: j });
-      i++; j++;
-      continue;
-    }
-
-    // Treat a replacement in the same position as an edit, not as a
-    // "deleted" sentence followed by an unrelated "added" sentence.
-    const oldStart = i, newStart = j;
-    while (i < rows || j < cols) {
-      if (i < rows && j < cols && oldKeys[i] === newKeys[j]) break;
-      if (i < rows && (j === cols || lcs[i + 1][j] >= lcs[i][j + 1])) i++;
-      else j++;
-    }
-    const pairs = Math.min(i - oldStart, j - newStart);
-    for (let k = 0; k < pairs; k++) {
-      modified.push({ oldIndex: oldStart + k, newIndex: newStart + k });
-    }
-    for (let k = oldStart + pairs; k < i; k++) removed.push(oldItems[k]);
-    for (let k = newStart + pairs; k < j; k++) {
-      added.push({ ...newItems[k], index: k });
-    }
-  }
-  return { added, removed, matched, modified };
-}
-
-function applyChurchNewsEdits(news, segments, edits) {
-  const replacements = Object.entries(edits).map(([index, value]) => ({ index: Number(index), value }))
-    .filter(item => Number.isInteger(item.index) && segments[item.index])
-    .sort((a, b) => segments[b.index].start - segments[a.index].start);
-  return replacements.reduce((text, entry) => {
-    const span = segments[entry.index];
-    return text.slice(0, span.start) + entry.value + text.slice(span.end);
-  }, news);
-}
+import { applyChurchNewsEdits, summarizeChurchNewsChanges } from './newsReviewDiff.js';
 
 export default function NewsReviewDialog({ review, publishing, onConfirm, onCancel, onRetry }) {
   const dialogRef = useRef(null);
@@ -103,36 +15,15 @@ export default function NewsReviewDialog({ review, publishing, onConfirm, onCanc
   }, []);
 
   const result = review.result;
-  const originalSentences = splitChurchNewsSentences(review.originalNews || '');
-  const typedSentences = splitChurchNewsSentences(review.payload.news);
-  const finalizedSentences = splitChurchNewsSentences(result?.news || '');
-  const diff = diffChurchNewsSentences(originalSentences, typedSentences);
-  const addedIndexes = new Set(diff.added.map(item => item.index));
-  const modifiedIndexes = new Set([
-    ...diff.modified.map(pair => pair.newIndex),
-    ...diff.matched
-      .filter(pair => originalSentences[pair.oldIndex].text !== typedSentences[pair.newIndex].text)
-      .map(pair => pair.newIndex),
-  ]);
-  const aligned = !!result && typedSentences.length === finalizedSentences.length
-    && typedSentences.every((item, index) => item.line === finalizedSentences[index].line);
-  // Only surface sentences that were edited or newly added. Deleted sentences
-  // are intentionally omitted from the popup, but still disappear on publish.
-  const changes = aligned ? finalizedSentences.flatMap((sentence, index) => {
-    const corrected = typedSentences[index].text !== sentence.text;
-    const label = modifiedIndexes.has(index) ? '수정됨'
-      : addedIndexes.has(index) ? (corrected ? '교정됨' : '확인됨')
-      : corrected ? '교정됨' : null;
-    return label ? [{ index, label, text: sentence.text }] : [];
-  }) : [];
-
+  const { changes, aligned, finalizedSentences, needsFullCorrection } = result
+    ? summarizeChurchNewsChanges(review.originalNews || '', review.payload.news, result.news || '')
+    : { changes: [], aligned: false, finalizedSentences: [], needsFullCorrection: false };
   const setEdit = (index, text) => setEdits(current => ({ ...current, [index]: text }));
   const composedNews = result && aligned
     ? applyChurchNewsEdits(result.news, finalizedSentences, edits)
     : result?.news || '';
   const confirmedNews = fullEdit ?? composedNews;
   const newsChanged = !!result && confirmedNews !== (review.originalNews || '');
-  const needsFullCorrection = !!result && !aligned && review.payload.news !== result.news;
   const startFullEditing = () => setFullEdit(confirmedNews);
 
   return <dialog
