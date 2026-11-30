@@ -45,23 +45,39 @@ function diffChurchNewsSentences(oldItems, newItems) {
   const lcs = Array.from({ length: rows + 1 }, () => new Uint16Array(cols + 1));
   for (let i = rows - 1; i >= 0; i--) {
     for (let j = cols - 1; j >= 0; j--) {
-      lcs[i][j] = oldKeys[i] === newKeys[j] ? 1 + lcs[i + 1][j + 1] : Math.max(lcs[i + 1][j], lcs[i][j + 1]);
+      lcs[i][j] = oldKeys[i] === newKeys[j]
+        ? 1 + lcs[i + 1][j + 1]
+        : Math.max(lcs[i + 1][j], lcs[i][j + 1]);
     }
   }
-  const added = [], removed = [], matched = [];
+
+  const added = [], removed = [], matched = [], modified = [];
   let i = 0, j = 0;
   while (i < rows || j < cols) {
     if (i < rows && j < cols && oldKeys[i] === newKeys[j]) {
       matched.push({ oldIndex: i, newIndex: j });
       i++; j++;
-    } else if (i < rows && (j === cols || lcs[i + 1][j] >= lcs[i][j + 1])) {
-      removed.push(oldItems[i++]);
-    } else {
-      added.push({ ...newItems[j], index: j });
-      j++;
+      continue;
+    }
+
+    // Treat a replacement in the same position as an edit, not as a
+    // "deleted" sentence followed by an unrelated "added" sentence.
+    const oldStart = i, newStart = j;
+    while (i < rows || j < cols) {
+      if (i < rows && j < cols && oldKeys[i] === newKeys[j]) break;
+      if (i < rows && (j === cols || lcs[i + 1][j] >= lcs[i][j + 1])) i++;
+      else j++;
+    }
+    const pairs = Math.min(i - oldStart, j - newStart);
+    for (let k = 0; k < pairs; k++) {
+      modified.push({ oldIndex: oldStart + k, newIndex: newStart + k });
+    }
+    for (let k = oldStart + pairs; k < i; k++) removed.push(oldItems[k]);
+    for (let k = newStart + pairs; k < j; k++) {
+      added.push({ ...newItems[k], index: k });
     }
   }
-  return { added, removed, matched };
+  return { added, removed, matched, modified };
 }
 
 function applyChurchNewsEdits(news, segments, edits) {
@@ -92,15 +108,22 @@ export default function NewsReviewDialog({ review, publishing, onConfirm, onCanc
   const finalizedSentences = splitChurchNewsSentences(result?.news || '');
   const diff = diffChurchNewsSentences(originalSentences, typedSentences);
   const addedIndexes = new Set(diff.added.map(item => item.index));
+  const modifiedIndexes = new Set([
+    ...diff.modified.map(pair => pair.newIndex),
+    ...diff.matched
+      .filter(pair => originalSentences[pair.oldIndex].text !== typedSentences[pair.newIndex].text)
+      .map(pair => pair.newIndex),
+  ]);
   const aligned = !!result && typedSentences.length === finalizedSentences.length
     && typedSentences.every((item, index) => item.line === finalizedSentences[index].line);
-  const manuallyEdited = new Map(diff.matched
-    .filter(pair => originalSentences[pair.oldIndex].text !== typedSentences[pair.newIndex].text)
-    .map(pair => [pair.newIndex, originalSentences[pair.oldIndex].text]));
-  const corrections = aligned ? finalizedSentences.flatMap((sentence, index) => {
-    if (addedIndexes.has(index)) return [];
-    const before = manuallyEdited.get(index) ?? typedSentences[index].text;
-    return before !== sentence.text ? [{ index, before, after: sentence.text }] : [];
+  // Only surface sentences that were edited or newly added. Deleted sentences
+  // are intentionally omitted from the popup, but still disappear on publish.
+  const changes = aligned ? finalizedSentences.flatMap((sentence, index) => {
+    const corrected = typedSentences[index].text !== sentence.text;
+    const label = modifiedIndexes.has(index) ? '수정됨'
+      : addedIndexes.has(index) ? (corrected ? '교정됨' : '확인됨')
+      : corrected ? '교정됨' : null;
+    return label ? [{ index, label, text: sentence.text }] : [];
   }) : [];
 
   const setEdit = (index, text) => setEdits(current => ({ ...current, [index]: text }));
@@ -136,44 +159,18 @@ export default function NewsReviewDialog({ review, publishing, onConfirm, onCanc
           {newsChanged ? '교회 소식에 변경 사항이 있습니다.' : '교회 소식에 변경 사항이 없습니다.'}
         </p>}
 
-        {result && (diff.added.length > 0 || diff.removed.length > 0) &&
-          <div className="admin-news-review-events">
-            {diff.removed.map((item, index) => <div className="admin-news-review-event" key={'removed-' + index}>
-              <strong className="admin-news-review-event-label">삭제됨</strong>
-              <p>{item.text}</p>
-            </div>)}
-            {diff.added.map(item => <div className="admin-news-review-event" key={'added-' + item.index}>
-              <strong className="admin-news-review-event-label">{aligned && typedSentences[item.index].text !== finalizedSentences[item.index].text ? '교정 후 추가됨' : '추가됨'}</strong>
-              {aligned ? <textarea
-                aria-label={'추가된 문장 ' + (item.index + 1)}
-                rows={2}
-                value={edits[item.index] ?? finalizedSentences[item.index].text}
-                onChange={event => setEdit(item.index, event.target.value)}
-                disabled={publishing || fullEdit !== null}
-              /> : <p>{item.text}</p>}
-            </div>)}
-          </div>}
-
-        {result && corrections.length > 0 && <ul className="admin-news-review-changes">
-          {corrections.map(change => <li key={change.index}>
-            <div>
-              <strong>교정 전</strong>
-              <p>{change.before}</p>
-            </div>
-            <div className="admin-news-review-after">
-              <label>
-                교정 후
-                <textarea
-                  aria-label={'교정 후 ' + (change.index + 1) + '번째 문장'}
-                  rows={3}
-                  value={edits[change.index] ?? change.after}
-                  onChange={event => setEdit(change.index, event.target.value)}
-                  disabled={publishing || fullEdit !== null}
-                />
-              </label>
-            </div>
-          </li>)}
-        </ul>}
+        {result && changes.length > 0 && <div className="admin-news-review-events">
+          {changes.map(change => <div className="admin-news-review-event" key={'change-' + change.index}>
+            <strong className="admin-news-review-event-label">{change.label}</strong>
+            <textarea
+              aria-label={change.label + ' 문장 ' + (change.index + 1)}
+              rows={2}
+              value={edits[change.index] ?? change.text}
+              onChange={event => setEdit(change.index, event.target.value)}
+              disabled={publishing || fullEdit !== null}
+            />
+          </div>)}
+        </div>}
 
         {needsFullCorrection && <div className="admin-news-review-fallback">
           <p>문장 구성이 달라진 교정 결과입니다. 최종 문장을 확인해 주세요.</p>
