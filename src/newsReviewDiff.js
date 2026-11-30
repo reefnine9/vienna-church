@@ -22,7 +22,11 @@ export function splitChurchNewsSentences(news) {
       const trailing = raw.length - raw.trimEnd().length;
       const text = raw.slice(lead, raw.length - trailing);
       if (text) found.push({
-        text, start: spanStart + lead, end: spanStart + raw.length - trailing,
+        text,
+        // Keep the untrimmed source segment for exact proofreading checks.
+        // Trimming here would conceal changes such as two spaces -> one.
+        rawText: raw,
+        start: spanStart + lead, end: spanStart + raw.length - trailing,
         line: lineNumber,
       });
     });
@@ -143,23 +147,14 @@ export function summarizeChurchNewsChanges(originalNews, typedNews, finalizedNew
   ]);
   const aligned = typed.length === finalized.length &&
     typed.every((item, index) => item.line === finalized[index].line);
-  // A missing sentence-final period (or insignificant edge spacing) may be
-  // normalized by the server, but that is not a substantive proofreading edit.
-  // Keep actual spacing changes *inside* the sentence as corrections.
-  const comparableProofreadText = text => String(text || '').normalize('NFC')
-    .replace(/^(?:\d+[.)]|[-*•])\s+/, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .replace(/[.!?。！？]+$/, '')
-    .trim();
+  // Only an EXACT match (including the final period, spacing, and all
+  // punctuation) means "확인됨". Any server change is "교정됨".
+  // A user-edited existing sentence is independently labeled "수정됨".
   const changes = aligned ? finalized.flatMap((sentence, index) => {
-    const serverChanged = typed[index].text !== sentence.text;
-    const meaningfullyCorrected =
-      comparableProofreadText(typed[index].text) !== comparableProofreadText(sentence.text);
+    const corrected = typed[index].rawText !== sentence.rawText;
     const label = modified.has(index) ? '수정됨'
-      : added.has(index) ? (meaningfullyCorrected ? '교정됨' : '확인됨')
-      : meaningfullyCorrected ? '교정됨'
-      : serverChanged ? '확인됨' : null;
+      : added.has(index) ? (corrected ? '교정됨' : '확인됨')
+      : corrected ? '교정됨' : null;
     return label ? [{ index, label, text: sentence.text }] : [];
   }) : [];
   return {
