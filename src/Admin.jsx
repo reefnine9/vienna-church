@@ -1,4 +1,5 @@
 import React,{useState,useEffect,useRef} from 'react';import{ArrowLeft,ArrowUp,ArrowDown,Plus,Trash2,Save,RotateCcw}from'lucide-react';import './admin.css';import AnnualSchedule from './AnnualSchedule.jsx';import ResponsiveReadings from './ResponsiveReadings.jsx';import LikeChart from './LikeChart.jsx';import BibleImport from './BibleImport.jsx';import ScriptureSelector from './ScriptureSelector.jsx';import NewsReviewDialog from './NewsReviewDialog.jsx';
+import { summarizeChurchNewsChanges } from './newsReviewDiff.js';
 import IntercessionEditor from './IntercessionEditor.jsx';
 const base=[['경배와 찬양','다같이'],['조용한 기도','다같이 (인도자)'],['경배 찬송','19장'],['죄의 고백 / 용서의 말씀','인도자'],['교독','105번'],['대표 기도','양태중'],['찬송','382장'],['성경 봉독','요한복음 14장 9절'],['찬송','찬양대 · 은혜의 자리'],['말씀','박철학 선교사님'],['신앙 고백','사도신경'],['봉헌 찬송','516장']];
 const initial=()=>({date:'2026-11-08',time:'12:00',sermon:'너를 보면 하나님이 살아 계신것을',scripture:'요한복음 14장 9절',preacher:'박철학 선교사님',news:'',extras:{sendingSong:'',closingPrayer:'주기도문',servants:'',intercession:'',choirPdfUrl:''},rows:base.map(([name,value],i)=>({id:i+1,name,value}))});
@@ -114,15 +115,35 @@ async function requestPublicationReview(payload, sourceDraft) {
  const controller = new AbortController();
  reviewRequest.current = controller;
  const pending = { payload, sourceDraft, originalNews, result: null, error: '' };
- setPublishReview(pending);
- setMessage('');
+ setMessage('교회 소식 변경 사항을 확인하고 있습니다.');
  try {
   const result = await submitBulletin(payload, controller.signal);
-  if (!controller.signal.aborted && isCurrentReview(sourceDraft)) {
+  if (controller.signal.aborted || !isCurrentReview(sourceDraft)) return;
+  const summary = summarizeChurchNewsChanges(originalNews, payload.news, result.news || '');
+  // Deleted sentences are never presented in the popup. If nothing else
+  // needs review (e.g. deletion only), publish without opening the popup.
+  if (!summary.changes.length && !summary.needsFullCorrection && !result.newsNeedsReview) {
+   setSaving(true);
+   try {
+    const published = await submitBulletin({
+     ...payload,
+     action: 'publish',
+     news: result.news,
+     confirmedNews: result.news,
+     newsNeedsReview: result.newsNeedsReview,
+     reviewToken: result.reviewToken,
+    }, controller.signal);
+    if (!controller.signal.aborted && isCurrentReview(sourceDraft)) completeSave(payload, published);
+   } finally { setSaving(false); }
+  } else {
+   setMessage('');
    setPublishReview({ ...pending, result });
   }
  } catch (error) {
-  if (!controller.signal.aborted) setPublishReview({ ...pending, error: error.message });
+  if (!controller.signal.aborted) {
+   setMessage('');
+   setPublishReview({ ...pending, error: error.message });
+  }
  } finally {
   if (reviewRequest.current === controller) reviewRequest.current = null;
  }
