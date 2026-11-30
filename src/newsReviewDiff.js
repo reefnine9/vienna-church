@@ -143,11 +143,23 @@ export function summarizeChurchNewsChanges(originalNews, typedNews, finalizedNew
   ]);
   const aligned = typed.length === finalized.length &&
     typed.every((item, index) => item.line === finalized[index].line);
+  // A missing sentence-final period (or insignificant edge spacing) may be
+  // normalized by the server, but that is not a substantive proofreading edit.
+  // Keep actual spacing changes *inside* the sentence as corrections.
+  const comparableProofreadText = text => String(text || '').normalize('NFC')
+    .replace(/^(?:\d+[.)]|[-*•])\s+/, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/[.!?。！？]+$/, '')
+    .trim();
   const changes = aligned ? finalized.flatMap((sentence, index) => {
-    const corrected = typed[index].text !== sentence.text;
+    const serverChanged = typed[index].text !== sentence.text;
+    const meaningfullyCorrected =
+      comparableProofreadText(typed[index].text) !== comparableProofreadText(sentence.text);
     const label = modified.has(index) ? '수정됨'
-      : added.has(index) ? (corrected ? '교정됨' : '확인됨')
-      : corrected ? '교정됨' : null;
+      : added.has(index) ? (meaningfullyCorrected ? '교정됨' : '확인됨')
+      : meaningfullyCorrected ? '교정됨'
+      : serverChanged ? '확인됨' : null;
     return label ? [{ index, label, text: sentence.text }] : [];
   }) : [];
   return {
