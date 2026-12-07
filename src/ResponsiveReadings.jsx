@@ -6,7 +6,7 @@ const formattedDate = date => {
 };
 const validNumber = value => /^[1-9]\d{0,2}$/.test(String(value)) && Number(value) <= 137;
 
-export default function ResponsiveReadings() {
+export default function ResponsiveReadings({ mode = 'all' }) {
   const [number, setNumber] = useState('115');
   const [reading, setReading] = useState(null);
   const [readingBusy, setReadingBusy] = useState(false);
@@ -110,7 +110,7 @@ export default function ResponsiveReadings() {
   }
 
   return <section className="admin-panel admin-reading-simple">
-    <h2>교독문 본문</h2>
+    {mode !== 'calendar' && <><h2>교독문 본문</h2>
     <div className="admin-reading-simple-controls">
       <label>교독문 번호
         <input type="number" min="1" max="137" value={number} onChange={event => setNumber(event.target.value)} />
@@ -126,6 +126,8 @@ export default function ResponsiveReadings() {
           <p key={index} style={{ fontWeight: verse.role === 'leader' ? 400 : 800 }}>{verse.text}</p>))}
     </div>
 
+    </>}
+    {mode !== 'body' && <>
     <div className="admin-reading-calendar-title">
       <h2>주일별 교독문 일정표</h2>
       <span>현재 주일부터 약 1년 · 52주일</span>
@@ -171,5 +173,6 @@ export default function ResponsiveReadings() {
       </table>
     </div>}
     <p role="status" className="admin-reading-calendar-status">{message}</p>
+    </>}
   </section>;
 }
