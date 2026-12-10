@@ -1,6 +1,7 @@
 import React,{useState,useEffect,useRef} from 'react';import{ArrowLeft,ArrowUp,ArrowDown,Plus,Trash2,Save,RotateCcw}from'lucide-react';import './admin.css';import AnnualSchedule from './AnnualSchedule.jsx';import ResponsiveReadings from './ResponsiveReadings.jsx';import LikeChart from './LikeChart.jsx';import BibleImport from './BibleImport.jsx';import ScriptureSelector from './ScriptureSelector.jsx';import NewsReviewDialog from './NewsReviewDialog.jsx';
 import { summarizeChurchNewsChanges } from './newsReviewDiff.js';
 import IntercessionEditor from './IntercessionEditor.jsx';
+import ImprovementsEditor from './ImprovementsEditor.jsx';
 import AdminFold from './AdminFold.jsx';
 const base=[['경배와 찬양','다같이'],['조용한 기도','다같이 (인도자)'],['경배 찬송','19장'],['죄의 고백 / 용서의 말씀','인도자'],['교독','105번'],['대표 기도','양태중'],['찬송','382장'],['성경 봉독','요한복음 14장 9절'],['찬송','찬양대 · 은혜의 자리'],['말씀','박철학 선교사님'],['신앙 고백','사도신경'],['봉헌 찬송','516장']];
 const initial=()=>({date:'2026-11-08',time:'12:00',sermon:'너를 보면 하나님이 살아 계신것을',scripture:'요한복음 14장 9절',preacher:'박철학 선교사님',news:'',extras:{sendingSong:'',closingPrayer:'주기도문',servants:'',intercession:'',choirPdfUrl:''},rows:base.map(([name,value],i)=>({id:i+1,name,value}))});
@@ -189,11 +190,15 @@ const reset=()=>{if(!confirm('현재 편집 내용을 지우고 예시 주보로
 <button type="button" className={section==='annual'?'active':''} aria-current={section==='annual'?'page':undefined} onClick={()=>setSection('annual')}>연간 일정</button>
 <button type="button" className={section==='community'?'active':''} aria-current={section==='community'?'page':undefined} onClick={()=>setSection('community')}>공동체 관리</button>
 <button type="button" className={section==='settings'?'active':''} aria-current={section==='settings'?'page':undefined} onClick={()=>setSection('settings')}>설정 · 자료</button>
+<button type="button" className={section==='improvements'?'active':''} aria-current={section==='improvements'?'page':undefined} onClick={()=>setSection('improvements')}>개선사항</button>
 </nav>
 <div className="admin-community-page" style={{display:section==='community'?'block':'none'}}>
   <h1>공동체 관리</h1>
   <p className="admin-help">중보기도는 별도 저장하며 이번 주와 이후 교인용 주보에 적용됩니다.</p>
   <IntercessionEditor/>
+</div>
+<div className="admin-improvements-page" style={{display:section==='improvements'?'block':'none'}}>
+  <ImprovementsEditor/>
 </div>
 {section==='annual' ? <>
   <h1>연간 일정</h1>
