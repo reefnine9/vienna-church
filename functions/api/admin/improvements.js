@@ -47,3 +47,72 @@ export async function onRequestPost({ request, env }) {
     return reply({ error: 'improvements_save_failed' }, 500);
   }
 }
+
+function validEntryId(id) {
+  return typeof id === 'string' && id.length > 0 && id.length <= 100;
+}
+
+export async function onRequestPut({ request, env }) {
+  if (!await authenticated(request, env)) return reply({ error: 'unauthorized' }, 401);
+  if (!sameOrigin(request)) return reply({ error: 'invalid_origin' }, 403);
+  if (!env.DB) return reply({ error: 'database_unavailable' }, 503);
+  let data;
+  try { data = await request.json(); } catch { return reply({ error: 'invalid_json' }, 400); }
+  if (!validEntryId(data?.id) || typeof data?.text !== 'string'
+      || typeof data?.expectedBody !== 'string') {
+    return reply({ error: 'invalid_entry' }, 400);
+  }
+  const body = data.text.trim();
+  if (!body || body.length > 5000 || data.expectedBody.length > 5000) {
+    return reply({ error: 'invalid_text', maxLength: 5000 }, 400);
+  }
+  try {
+    await ensureSuggestionsTable(env.DB);
+    // Compare the original value to avoid silently overwriting changes
+    // made in another browser tab after this list was loaded.
+    const updated = await env.DB.prepare(
+      'UPDATE improvement_suggestions SET body=? WHERE id=? AND body=?'
+    ).bind(body, data.id, data.expectedBody).run();
+    if (!updated.meta?.changes) {
+      const current = await env.DB.prepare(
+        'SELECT id FROM improvement_suggestions WHERE id=?'
+      ).bind(data.id).first();
+      return reply({ error: current ? 'entry_changed' : 'entry_not_found' },
+        current ? 409 : 404);
+    }
+    const entry = await env.DB.prepare(
+      'SELECT id, body, created_at FROM improvement_suggestions WHERE id=?'
+    ).bind(data.id).first();
+    return reply({ ok: true, entry });
+  } catch {
+    return reply({ error: 'improvements_update_failed' }, 500);
+  }
+}
+
+export async function onRequestDelete({ request, env }) {
+  if (!await authenticated(request, env)) return reply({ error: 'unauthorized' }, 401);
+  if (!sameOrigin(request)) return reply({ error: 'invalid_origin' }, 403);
+  if (!env.DB) return reply({ error: 'database_unavailable' }, 503);
+  let data;
+  try { data = await request.json(); } catch { return reply({ error: 'invalid_json' }, 400); }
+  if (!validEntryId(data?.id) || typeof data?.expectedBody !== 'string'
+      || data.expectedBody.length > 5000) {
+    return reply({ error: 'invalid_entry' }, 400);
+  }
+  try {
+    await ensureSuggestionsTable(env.DB);
+    const deleted = await env.DB.prepare(
+      'DELETE FROM improvement_suggestions WHERE id=? AND body=?'
+    ).bind(data.id, data.expectedBody).run();
+    if (!deleted.meta?.changes) {
+      const current = await env.DB.prepare(
+        'SELECT id FROM improvement_suggestions WHERE id=?'
+      ).bind(data.id).first();
+      return reply({ error: current ? 'entry_changed' : 'entry_not_found' },
+        current ? 409 : 404);
+    }
+    return reply({ ok: true, id: data.id });
+  } catch {
+    return reply({ error: 'improvements_delete_failed' }, 500);
+  }
+}
