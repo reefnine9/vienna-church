@@ -21,6 +21,9 @@ export default function ImprovementsEditor() {
   const [entries, setEntries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [editingText, setEditingText] = useState('');
+  const [pendingId, setPendingId] = useState(null);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [reload, setReload] = useState(0);
@@ -48,7 +51,7 @@ export default function ImprovementsEditor() {
   async function save(event) {
     event.preventDefault();
     const value = text.trim();
-    if (saving || loading || error || !value) return;
+    if (saving || pendingId !== null || loading || error || !value) return;
     if (value.length > MAX_LENGTH) {
       setMessage('한 건당 5,000자 이내로 입력해 주세요.');
       return;
@@ -70,6 +73,91 @@ export default function ImprovementsEditor() {
       setMessage('저장에 실패했습니다. 입력 내용은 그대로 남아 있습니다. 다시 시도해 주세요.');
     } finally {
       setSaving(false);
+    }
+  }
+
+  function beginEdit(entry) {
+    if (pendingId !== null || saving) return;
+    if (editingId && editingId !== entry.id
+        && editingText !== entries.find(item => item.id === editingId)?.body
+        && !window.confirm('작성 중인 수정 내용을 취소하고 다른 항목을 수정할까요?')) return;
+    setEditingId(entry.id);
+    setEditingText(entry.body);
+    setMessage('');
+  }
+
+  function cancelEdit() {
+    if (pendingId !== null) return;
+    setEditingId(null);
+    setEditingText('');
+    setMessage('');
+  }
+
+  async function updateEntry(entry) {
+    if (pendingId !== null || saving || loading || error || editingId !== entry.id) return;
+    const value = editingText.trim();
+    if (!value || value.length > MAX_LENGTH) {
+      setMessage('개선사항은 비워 둘 수 없으며, 5,000자 이내로 입력해 주세요.');
+      return;
+    }
+    if (value === entry.body) {
+      cancelEdit();
+      return;
+    }
+    setPendingId(entry.id);
+    setMessage('');
+    try {
+      const response = await fetch('/api/admin/improvements', {
+        method: 'PUT', credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ id: entry.id, text: value, expectedBody: entry.body }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.entry?.id) {
+        if (response.status === 409 || response.status === 404) throw Error('entry_changed');
+        throw Error('update_failed');
+      }
+      setEntries(current => current.map(item => item.id === entry.id ? result.entry : item));
+      setEditingId(null);
+      setEditingText('');
+      setMessage('개선사항을 수정했습니다. 원래 저장 날짜는 유지됩니다.');
+    } catch (reason) {
+      setMessage(reason.message === 'entry_changed'
+        ? '다른 화면에서 해당 기록이 변경되었거나 삭제되었습니다. 목록을 새로고침해 확인해 주세요.'
+        : '수정사항을 저장하지 못했습니다. 입력한 내용은 그대로 남아 있습니다.');
+    } finally {
+      setPendingId(null);
+    }
+  }
+
+  async function deleteEntry(entry) {
+    if (pendingId !== null || saving || loading || error) return;
+    if (!window.confirm('이 개선사항을 삭제할까요? 삭제하면 되돌릴 수 없습니다.')) return;
+    setPendingId(entry.id);
+    setMessage('');
+    try {
+      const response = await fetch('/api/admin/improvements', {
+        method: 'DELETE', credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ id: entry.id, expectedBody: entry.body }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.ok) {
+        if (response.status === 409 || response.status === 404) throw Error('entry_changed');
+        throw Error('delete_failed');
+      }
+      setEntries(current => current.filter(item => item.id !== entry.id));
+      if (editingId === entry.id) {
+        setEditingId(null);
+        setEditingText('');
+      }
+      setMessage('개선사항 1건을 삭제했습니다.');
+    } catch (reason) {
+      setMessage(reason.message === 'entry_changed'
+        ? '다른 화면에서 해당 기록이 변경되었거나 삭제되었습니다. 목록을 새로고침해 확인해 주세요.'
+        : '삭제에 실패했습니다. 기록은 그대로 유지됩니다.');
+    } finally {
+      setPendingId(null);
     }
   }
 
@@ -101,7 +189,7 @@ export default function ImprovementsEditor() {
       <div className="admin-improvements-controls">
         <small>{text.length.toLocaleString('ko-KR')} / {MAX_LENGTH.toLocaleString('ko-KR')}자</small>
         <button type="submit" className="admin-save"
-          disabled={loading || saving || !!error || !text.trim()}>
+          disabled={loading || saving || pendingId !== null || !!error || !text.trim()}>
           {saving ? '저장 중...' : '개선사항 저장'}
         </button>
       </div>
@@ -110,9 +198,9 @@ export default function ImprovementsEditor() {
     <div className="admin-improvements-history-heading">
       <h2>저장된 개선사항 {!loading && !error ? '(' + entries.length + '건)' : ''}</h2>
       <div className="admin-improvements-history-actions">
-        <button type="button" className="admin-reset" disabled={loading || !!error || !entries.length}
+        <button type="button" className="admin-reset" disabled={loading || pendingId !== null || !!error || !entries.length}
           onClick={copyAll}>전체 복사</button>
-        <button type="button" className="admin-reset" disabled={loading}
+        <button type="button" className="admin-reset" disabled={loading || pendingId !== null}
           onClick={() => setReload(value => value + 1)}>새로고침</button>
       </div>
     </div>
@@ -122,7 +210,31 @@ export default function ImprovementsEditor() {
     {!loading && !!entries.length && <ol className="admin-improvements-list">
       {entries.map(entry => <li key={entry.id}>
         <time dateTime={entry.created_at}>{localDate(entry.created_at)}</time>
-        <p>{entry.body}</p>
+        {editingId === entry.id ? <div className="admin-improvements-edit">
+          <label htmlFor={'improvement-edit-' + entry.id}>개선사항 수정</label>
+          <textarea id={'improvement-edit-' + entry.id} rows={5} maxLength={MAX_LENGTH}
+            value={editingText} disabled={pendingId !== null}
+            onChange={event => { setEditingText(event.target.value); setMessage(''); }} />
+          <div className="admin-improvements-item-actions">
+            <small>{editingText.length.toLocaleString('ko-KR')} / {MAX_LENGTH.toLocaleString('ko-KR')}자</small>
+            <button type="button" className="admin-reset" disabled={pendingId !== null}
+              onClick={cancelEdit}>취소</button>
+            <button type="button" className="admin-save"
+              disabled={pendingId !== null || !editingText.trim()
+                || editingText.trim() === entry.body}
+              onClick={() => updateEntry(entry)}>
+              {pendingId === entry.id ? '저장 중...' : '수정 저장'}
+            </button>
+          </div>
+        </div> : <p>{entry.body}</p>}
+        {editingId !== entry.id && <div className="admin-improvements-item-actions">
+          <button type="button" className="admin-reset" disabled={pendingId !== null || saving}
+            onClick={() => beginEdit(entry)}>수정</button>
+          <button type="button" className="admin-reset admin-improvements-delete"
+            disabled={pendingId !== null || saving} onClick={() => deleteEntry(entry)}>
+            {pendingId === entry.id ? '삭제 중...' : '삭제'}
+          </button>
+        </div>}
       </li>)}
     </ol>}
   </section>;
