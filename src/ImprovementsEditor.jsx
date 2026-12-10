@@ -48,7 +48,7 @@ export default function ImprovementsEditor() {
   async function save(event) {
     event.preventDefault();
     const value = text.trim();
-    if (saving || loading || !value) return;
+    if (saving || loading || error || !value) return;
     if (value.length > MAX_LENGTH) {
       setMessage('한 건당 5,000자 이내로 입력해 주세요.');
       return;
@@ -96,12 +96,12 @@ export default function ImprovementsEditor() {
       <label htmlFor="admin-improvements-text">개선사항 입력</label>
       <textarea id="admin-improvements-text" rows={6} maxLength={MAX_LENGTH}
         value={text} disabled={saving}
-        placeholder="예: 교회 소식 입력칸을 더 넓게 만들기&#10;또는 주보 화면에서 개선할 기능을 적어 주세요."
+        placeholder={"예: 교회 소식 입력칸을 더 넓게 만들기\n또는 주보 화면에서 개선할 기능을 적어 주세요."}
         onChange={event => { setText(event.target.value); setMessage(''); }} />
       <div className="admin-improvements-controls">
         <small>{text.length.toLocaleString('ko-KR')} / {MAX_LENGTH.toLocaleString('ko-KR')}자</small>
         <button type="submit" className="admin-save"
-          disabled={loading || saving || !text.trim()}>
+          disabled={loading || saving || !!error || !text.trim()}>
           {saving ? '저장 중...' : '개선사항 저장'}
         </button>
       </div>
@@ -110,7 +110,7 @@ export default function ImprovementsEditor() {
     <div className="admin-improvements-history-heading">
       <h2>저장된 개선사항 {!loading && !error ? '(' + entries.length + '건)' : ''}</h2>
       <div className="admin-improvements-history-actions">
-        <button type="button" className="admin-reset" disabled={!entries.length}
+        <button type="button" className="admin-reset" disabled={loading || !!error || !entries.length}
           onClick={copyAll}>전체 복사</button>
         <button type="button" className="admin-reset" disabled={loading}
           onClick={() => setReload(value => value + 1)}>새로고침</button>
