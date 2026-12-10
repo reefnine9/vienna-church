@@ -41,3 +41,13 @@ CREATE TABLE IF NOT EXISTS announcements (
 CREATE INDEX IF NOT EXISTS idx_bulletins_status_date ON bulletins(status,sunday_date);
 CREATE INDEX IF NOT EXISTS idx_worship_items_bulletin ON worship_items(bulletin_id,position);
 CREATE INDEX IF NOT EXISTS idx_announcements_dates ON announcements(active,starts_on,ends_on);
+
+-- Persistent improvement ideas entered from the admin-only Suggestions tab.
+-- This table is also created lazily by the API on existing D1 installations.
+CREATE TABLE IF NOT EXISTS improvement_suggestions (
+ id TEXT PRIMARY KEY,
+ body TEXT NOT NULL,
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_improvement_suggestions_created
+ ON improvement_suggestions(created_at DESC);
