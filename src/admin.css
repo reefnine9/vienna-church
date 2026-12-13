@@ -428,3 +428,27 @@
   .admin-improvements-item-actions { gap:7px; }
   .admin-improvements-item-actions button { flex:0 0 auto; }
 }
+
+/* The final three worship steps use the existing bulletin fields rather than
+   creating duplicate worship_items or changing annual schedule storage. */
+.admin-order-fixed .admin-row-fields { align-items:end; }
+.admin-order-fixed input[readonly] {
+  background:#f6f8fb;
+  color:#4e6074;
+}
+.admin-fixed-order-value {
+  display:grid;
+  gap:6px;
+  min-width:0;
+  color:#465467;
+  font-size:13px;
+  font-weight:600;
+}
+.admin-fixed-order-value button {
+  min-height:43px;
+  width:100%;
+  justify-content:flex-start;
+  font-weight:500;
+  text-align:left;
+}
+#admin-bulletin-news { scroll-margin-top:16px; }
