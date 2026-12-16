@@ -53,13 +53,9 @@ export async function onRequestPost({ request, env }) {
     // repeated taps, network retries and basic anonymous-form spam.
     const duplicate=await env.DB.prepare(`SELECT id FROM hymn_recommendations
       WHERE source='member' AND title=? AND hymn_number=? AND recommender=?
-      AND created_at>=datetime('now','-5 minutes') LIMIT 1`)
+      AND julianday(created_at)>=julianday('now','-5 minutes') LIMIT 1`)
       .bind(title,number,recommender).first();
     if(duplicate) return reply({error:'duplicate_submission'},409);
-    // One submission per 15-second window limits accidental rapid posting.
-    const recent=await env.DB.prepare(`SELECT id FROM hymn_recommendations
-      WHERE source='member' AND created_at>=datetime('now','-15 seconds') LIMIT 1`).first();
-    if(recent) return reply({error:'try_again_shortly'},429);
     const id=crypto.randomUUID();
     const date=viennaDate();
     const dateLabel=Number(date.slice(5,7))+'월 '+Number(date.slice(8,10))+'일';
