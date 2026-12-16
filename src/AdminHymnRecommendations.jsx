@@ -119,6 +119,32 @@ export default function AdminHymnRecommendations() {
     }
   }
 
+  async function move(entry, direction) {
+    if (busyId || loading || loadError) return;
+    const index=entries.findIndex(item=>item.id===entry.id);
+    const target=index+direction;
+    if(index<0||target<0||target>=entries.length)return;
+    const moved=[...entries];
+    [moved[index],moved[target]]=[moved[target],moved[index]];
+    setBusyId(entry.id);
+    setMessage('');
+    try {
+      const response=await fetch('/api/admin/hymn-recommendations',{
+        method:'PATCH',credentials:'same-origin',
+        headers:{'content-type':'application/json'},
+        body:JSON.stringify({ids:moved.map(item=>item.id),previousIds:entries.map(item=>item.id)})
+      });
+      const result=await response.json();
+      if(!response.ok||!result.ok)throw Error(response.status===409?'changed':'failed');
+      setEntries(moved);
+      setMessage('찬송가 추천 순서를 저장했습니다.');
+    }catch(error){
+      setMessage(error.message==='changed'
+        ? '새로운 추천이 등록되었거나 목록이 변경되었습니다. 새로고침한 후 다시 이동해 주세요.'
+        : '순서를 저장하지 못했습니다. 기존 순서를 유지합니다.');
+    }finally{setBusyId(null);}
+  }
+
   function refresh() {
     if (busyId || loading) return;
     if (dirtyIds.size && !window.confirm('저장하지 않은 변경사항을 버리고 목록을 새로고침할까요?')) return;
@@ -130,7 +156,7 @@ export default function AdminHymnRecommendations() {
     <h2>찬송가 추천 관리</h2>
     <p className="admin-help">
       연간 일정처럼 표의 각 칸을 직접 수정할 수 있습니다.
-      변경한 행의 ‘저장’을 누르면 교인용 목록에 반영됩니다.
+      변경한 행의 ‘저장’을 누르면 교인용 목록에 반영됩니다. 날짜는 비워둘 수 있고, ▲·▼로 추천 순서를 바꿀 수 있습니다.
     </p>
     <div className="admin-hymn-toolbar">
       <strong>추천 목록 {!loading && !loadError ? '(' + entries.length + '건)' : ''}</strong>
@@ -145,10 +171,11 @@ export default function AdminHymnRecommendations() {
       <table className="admin-hymn-table">
         <thead><tr>
           {columns.map(([key, label]) => <th key={key} scope="col">{label}</th>)}
+          <th scope="col">순서</th>
           <th scope="col">관리</th>
         </tr></thead>
         <tbody>
-          {entries.map(entry => {
+          {entries.map((entry,index) => {
             const dirty = dirtyIds.has(entry.id);
             return <tr key={entry.id} className={dirty ? 'admin-hymn-row-changed' : undefined}>
               {columns.map(([key, label, max]) => <td key={key}>
@@ -158,6 +185,12 @@ export default function AdminHymnRecommendations() {
                   placeholder="—"
                   onChange={event => change(entry.id, key, event.target.value)}/>
               </td>)}
+              <td className="admin-hymn-move">
+                <button type="button" className="admin-reset" aria-label={entry.title+' 위로 이동'}
+                  disabled={!!busyId || index===0} onClick={()=>move(entry,-1)}>▲</button>
+                <button type="button" className="admin-reset" aria-label={entry.title+' 아래로 이동'}
+                  disabled={!!busyId || index===entries.length-1} onClick={()=>move(entry,1)}>▼</button>
+              </td>
               <td className="admin-hymn-manage">
                 <div className="admin-hymn-row-actions">
                   <button type="button" className="admin-save"
