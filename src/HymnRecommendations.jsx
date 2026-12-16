@@ -75,13 +75,12 @@ export default function HymnRecommendations() {
   return <section className="hymn-recommendations" aria-labelledby="hymn-recommendations-heading">
     <h2 id="hymn-recommendations-heading">찬송가 추천</h2>
     <p className="hymn-recommendations-description">
-      찬송가를 추천해주세요. 다음을 눌러서 그동안 추천된 찬송가를 확인하시고
-      예배 때 부르고 싶은 찬송가를 작성해주세요.
+      그동안 추천된 찬송가를 확인하시고 예배 때 부르고 싶은 찬송가를 추천해주세요
     </p>
     <button type="button" className="hymn-recommendations-toggle"
       aria-expanded={open} aria-controls="hymn-recommendations-panel"
       onClick={() => setOpen(current => !current)}>
-      {open ? <>접기 <ChevronUp size={18}/></> : <>다음 <ChevronDown size={18}/></>}
+      {open ? <>접기 <ChevronUp size={16}/></> : <>보기 <ChevronDown size={16}/></>}
     </button>
     {open && <div id="hymn-recommendations-panel" className="hymn-recommendations-panel">
       <h3>지금까지 추천된 찬송가</h3>
