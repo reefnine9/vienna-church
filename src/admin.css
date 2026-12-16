@@ -471,3 +471,62 @@
 .admin-hymn-actions button { min-width:72px; min-height:38px; }
 .admin-hymn-delete { color:#9e3434; border-color:#e8caca; }
 @media(max-width:520px){.admin-hymn-fields{grid-template-columns:1fr;}.admin-hymn-title-field{grid-column:auto;}}
+
+/* Annual-schedule-style inline hymn editor: one row per suggestion. */
+.admin-hymn-scroll {
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+  width:100%;
+  border:1px solid #dfe6ef;
+  border-radius:9px;
+}
+.admin-hymn-table {
+  border-collapse:collapse;
+  width:100%;
+  min-width:690px;
+  table-layout:auto;
+  font-size:13px;
+}
+.admin-hymn-table th,
+.admin-hymn-table td {
+  border:1px solid #e4e9ef;
+  padding:6px;
+  vertical-align:middle;
+  text-align:left;
+}
+.admin-hymn-table th {
+  background:#f0f4f8;
+  color:#344c66;
+  font-weight:700;
+  white-space:nowrap;
+}
+.admin-hymn-table td:nth-child(1) { min-width:110px; width:17%; }
+.admin-hymn-table td:nth-child(2) { min-width:75px; width:12%; }
+.admin-hymn-table td:nth-child(3) { min-width:175px; width:34%; }
+.admin-hymn-table td:nth-child(4) { min-width:90px; width:14%; }
+.admin-hymn-table td:nth-child(5) { min-width:128px; }
+.admin-hymn-table input {
+  width:100%;
+  min-width:0;
+  box-sizing:border-box;
+  background:#fff;
+  border:1px solid #d9e2ec;
+  border-radius:5px;
+  padding:9px 7px;
+  font:inherit;
+  color:#263544;
+}
+.admin-hymn-table input:focus-visible { outline:2px solid #769fbe; outline-offset:0; }
+.admin-hymn-table .admin-hymn-row-changed { background:#f9fbff; }
+.admin-hymn-row-actions { display:flex; flex-wrap:wrap; gap:5px; }
+.admin-hymn-row-actions button {
+  min-height:32px;
+  min-width:0;
+  padding:5px 8px;
+  font-size:12px;
+}
+.admin-hymn-row-actions .admin-hymn-delete { color:#9e3434; border-color:#e8caca; }
+@media(max-width:600px) {
+  .admin-hymn-scroll { margin:0; }
+  .admin-hymn-table { min-width:670px; }
+}
