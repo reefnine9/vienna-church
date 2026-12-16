@@ -99,7 +99,7 @@ export default function HymnRecommendations() {
             <td>{item.recommender || '—'}</td>
           </tr>)}</tbody>
           <tfoot><tr className="hymn-recommendations-entry">
-            <td>오늘</td>
+            <td aria-label="날짜 자동 기록"></td>
             <td><input aria-label="추천 찬송가 번호" form="hymn-recommendations-form"
               type="text" inputMode="numeric" maxLength={8}
               placeholder="번호" value={number} disabled={saving}
