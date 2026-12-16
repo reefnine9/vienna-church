@@ -4,21 +4,16 @@ import { initializeHymnRecommendations } from '../_lib/hymn-recommendations.js';
 const MAX_TITLE = 120;
 const MAX_NAME = 40;
 
-function viennaDate() {
-  const format = new Intl.DateTimeFormat('en-GB', {
-    timeZone:'Europe/Vienna',year:'numeric',month:'2-digit',day:'2-digit',
-  }).formatToParts(new Date());
-  const parts=Object.fromEntries(format.map(item=>[item.type,item.value]));
-  return parts.year+'-'+parts.month+'-'+parts.day;
-}
-
 async function list(db) {
-  const rows = await db.prepare(`SELECT id, sunday_date, date_label,
-    hymn_number, title, recommender, created_at, source
-    FROM hymn_recommendations
-    ORDER BY CASE WHEN source='history' THEN 0 ELSE 1 END,
-      CASE WHEN source='history' THEN id ELSE created_at END ASC,
-      id ASC`).all();
+  const rows = await db.prepare(`SELECT h.id, h.sunday_date, h.date_label,
+    h.hymn_number, h.title, h.recommender, h.created_at, h.source
+    FROM hymn_recommendations AS h
+    LEFT JOIN hymn_recommendation_order AS o ON o.id=h.id
+    ORDER BY CASE WHEN o.sort_order IS NULL THEN 1 ELSE 0 END,
+      o.sort_order ASC,
+      CASE WHEN h.source='history' THEN 0 ELSE 1 END,
+      CASE WHEN h.source='history' THEN h.id ELSE h.created_at END ASC,
+      h.id ASC`).all();
   return rows.results || [];
 }
 
@@ -57,8 +52,9 @@ export async function onRequestPost({ request, env }) {
       .bind(title,number,recommender).first();
     if(duplicate) return reply({error:'duplicate_submission'},409);
     const id=crypto.randomUUID();
-    const date=viennaDate();
-    const dateLabel=Number(date.slice(5,7))+'월 '+Number(date.slice(8,10))+'일';
+    // The administrator will assign both the date and the displayed order later.
+    const date='';
+    const dateLabel='';
     const createdAt=new Date().toISOString();
     await env.DB.prepare(`INSERT INTO hymn_recommendations
       (id,sunday_date,date_label,hymn_number,title,recommender,created_at,source)
