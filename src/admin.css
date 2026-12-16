@@ -530,3 +530,7 @@
   .admin-hymn-scroll { margin:0; }
   .admin-hymn-table { min-width:670px; }
 }
+
+.admin-hymn-table td.admin-hymn-move { min-width:78px; white-space:nowrap; }
+.admin-hymn-move { text-align:center; }
+.admin-hymn-move button { min-width:30px; min-height:32px; padding:3px 6px; margin:2px; font-size:12px; }
