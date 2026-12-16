@@ -71,3 +71,10 @@ CREATE INDEX IF NOT EXISTS idx_hymn_rec_created
 CREATE TABLE IF NOT EXISTS hymn_recommendation_meta (
  key TEXT PRIMARY KEY
 );
+
+-- Display order for hymn recommendations. New suggestions are appended until
+-- an administrator assigns their position. Historical dates remain unchanged.
+CREATE TABLE IF NOT EXISTS hymn_recommendation_order (
+ id TEXT PRIMARY KEY,
+ sort_order INTEGER NOT NULL
+);
