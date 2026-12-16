@@ -33,11 +33,13 @@ export async function onRequestGet({request,env}) {
   const denied=await authorize(request,env); if(denied)return denied;
   try {
     await initializeHymnRecommendations(env.DB);
-    const result=await env.DB.prepare(`SELECT id, sunday_date, date_label,
-      hymn_number, title, recommender, created_at, source
-      FROM hymn_recommendations
-      ORDER BY CASE WHEN source='history' THEN 0 ELSE 1 END,
-        CASE WHEN source='history' THEN id ELSE created_at END ASC, id ASC`).all();
+    const result=await env.DB.prepare(`SELECT h.id, h.sunday_date, h.date_label,
+      h.hymn_number, h.title, h.recommender, h.created_at, h.source
+      FROM hymn_recommendations AS h
+      LEFT JOIN hymn_recommendation_order AS o ON o.id=h.id
+      ORDER BY CASE WHEN o.sort_order IS NULL THEN 1 ELSE 0 END,
+        o.sort_order ASC, CASE WHEN h.source='history' THEN 0 ELSE 1 END,
+        CASE WHEN h.source='history' THEN h.id ELSE h.created_at END ASC, h.id ASC`).all();
     return reply({entries:result.results||[]});
   } catch {return reply({error:'hymn_load_failed'},500);}
 }
@@ -83,4 +85,31 @@ export async function onRequestDelete({request,env}) {
     if (!result.meta?.changes)return reply({error:'changed_elsewhere'},409);
     return reply({ok:true,id:body.id});
   }catch{return reply({error:'hymn_delete_failed'},500);}
+}
+
+export async function onRequestPatch({request,env}) {
+  const denied=await authorize(request,env,true); if(denied)return denied;
+  let body;try{body=await request.json();}catch{return reply({error:'invalid_json'},400);}
+  const validIds=ids=>Array.isArray(ids)&&ids.length<=500
+    &&ids.every(acceptableId)&&new Set(ids).size===ids.length;
+  if(!validIds(body?.ids)||!validIds(body?.previousIds)||
+    body.ids.length!==body.previousIds.length||
+    !body.ids.every(id=>body.previousIds.includes(id)))return reply({error:'invalid_order'},400);
+  try {
+    await initializeHymnRecommendations(env.DB);
+    const current=(await env.DB.prepare(`SELECT h.id FROM hymn_recommendations AS h
+      LEFT JOIN hymn_recommendation_order AS o ON o.id=h.id
+      ORDER BY CASE WHEN o.sort_order IS NULL THEN 1 ELSE 0 END,
+        o.sort_order ASC, CASE WHEN h.source='history' THEN 0 ELSE 1 END,
+        CASE WHEN h.source='history' THEN h.id ELSE h.created_at END ASC, h.id ASC`).all())
+      .results.map(row=>row.id);
+    // Reject stale lists to prevent silently overwriting another admin's changes
+    // or losing a newly submitted recommendation from the ordered list.
+    if(JSON.stringify(current)!==JSON.stringify(body.previousIds))
+      return reply({error:'changed_elsewhere'},409);
+    await env.DB.batch(body.ids.map((id,index)=>env.DB.prepare(
+      'INSERT INTO hymn_recommendation_order(id,sort_order) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET sort_order=excluded.sort_order'
+    ).bind(id,index)));
+    return reply({ok:true,ids:body.ids});
+  }catch{return reply({error:'hymn_order_failed'},500);}
 }
