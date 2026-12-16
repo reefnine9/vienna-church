@@ -28,6 +28,10 @@ export async function initializeHymnRecommendations(db) {
     source TEXT NOT NULL DEFAULT 'member'
   )`).run();
   await db.prepare('CREATE INDEX IF NOT EXISTS idx_hymn_rec_created ON hymn_recommendations(created_at DESC)').run();
+  await db.prepare(`CREATE TABLE IF NOT EXISTS hymn_recommendation_order (
+    id TEXT PRIMARY KEY,
+    sort_order INTEGER NOT NULL
+  )`).run();
 
   // A separate marker prevents an administrator-deleted historical entry from
   // reappearing when someone opens the public page again.
