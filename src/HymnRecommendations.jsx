@@ -6,6 +6,7 @@ export default function HymnRecommendations() {
   const [entries, setEntries] = useState([]);
   const [loading, setLoading] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [retry, setRetry] = useState(0);
   const [loadError, setLoadError] = useState('');
   const [number, setNumber] = useState('');
   const [title, setTitle] = useState('');
@@ -36,7 +37,7 @@ export default function HymnRecommendations() {
       if (active) setLoading(false);
     });
     return () => { active = false; controller.abort(); };
-  }, [open, loaded]);
+  }, [open, loaded, retry]);
 
   async function submit(event) {
     event.preventDefault();
@@ -86,7 +87,7 @@ export default function HymnRecommendations() {
       <h3>지금까지 추천된 찬송가</h3>
       {loading && <p role="status">추천 목록을 불러오는 중입니다.</p>}
       {loadError && <p role="alert">{loadError} <button type="button"
-        onClick={() => { setLoaded(false); setOpen(false); queueMicrotask(() => setOpen(true)); }}>
+        onClick={() => { setLoadError(''); setRetry(count => count + 1); }}>
         다시 시도</button></p>}
       {loaded && <div className="hymn-recommendations-table-wrap">
         <table className="hymn-recommendations-table">
