@@ -32,7 +32,12 @@ async function fetchSunday(date) {
   setOriginalNews(news);
   if (data.bulletin) {
    const bulletin = data.bulletin;
-   setDraft({ ...bulletin, news, rows: bulletin.rows.map((row, index) => ({ ...row, id: index + 1 })) });
+   // Convert the legacy "주기도문" label only when the bulletin loads.
+   // The controlled input below must always reflect the user's actual edits.
+   const loadedExtras = { ...bulletin.extras };
+   if (loadedExtras.closingPrayer === '주기도문' || loadedExtras.closingPrayer == null)
+     loadedExtras.closingPrayer = '축도';
+   setDraft({ ...bulletin, extras: loadedExtras, news, rows: bulletin.rows.map((row, index) => ({ ...row, id: index + 1 })) });
    setServerStatus(bulletin.status);
    setMessage('저장된 주보를 불러왔습니다.');
   } else {
@@ -253,7 +258,7 @@ const reset=()=>{if(!confirm('현재 편집 내용을 지우고 예시 주보로
       <span className="admin-number">{draft.rows.length+3}</span>
       <div className="admin-row-fields">
         <label>순서 이름<input value="공동기도/축도" readOnly aria-label="공동기도 축도 순서 이름"/></label>
-        <label>내용 / 담당자<input aria-label="공동기도 축도 내용" value={draft.extras?.closingPrayer==='주기도문'?'축도':(draft.extras?.closingPrayer??'축도')} onChange={e=>editExtra('closingPrayer',e.target.value)}/></label>
+        <label>내용 / 담당자<input aria-label="공동기도 축도 내용" value={draft.extras?.closingPrayer ?? ''} onChange={e=>editExtra('closingPrayer',e.target.value)}/></label>
       </div>
     </div>
   </AdminFold>
