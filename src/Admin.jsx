@@ -6,7 +6,7 @@ import AdminHymnRecommendations from './AdminHymnRecommendations.jsx';
 import AdminFold from './AdminFold.jsx';
 import { prayerLeaderDisplayName } from './prayerLeaderName.js';
 const base=[['경배와 찬양','다같이'],['조용한 기도','다같이 (인도자)'],['경배 찬송','19장'],['죄의 고백 / 용서의 말씀','인도자'],['교독','105번'],['대표 기도','양태중'],['찬송','382장'],['성경 봉독','요한복음 14장 9절'],['찬송','찬양대 · 은혜의 자리'],['말씀','박철학 선교사님'],['신앙 고백','사도신경'],['봉헌 찬송','516장']];
-const initial=()=>({date:'2026-11-08',time:'12:00',sermon:'너를 보면 하나님이 살아 계신것을',scripture:'요한복음 14장 9절',preacher:'박철학 선교사님',news:'',extras:{sendingSong:'',closingPrayer:'축도',servants:'',intercession:'',choirPdfUrl:''},rows:base.map(([name,value],i)=>({id:i+1,name,value}))});
+const initial=()=>({date:'2026-11-08',time:'12:00',sermon:'너를 보면 하나님이 살아 계신것을',scripture:'요한복음 14장 9절',preacher:'박철학 선교사님',news:'',extras:{sendingSong:'',closingPrayer:'',servants:'',intercession:'',choirPdfUrl:''},rows:base.map(([name,value],i)=>({id:i+1,name,value}))});
 const leaders=["김기현","이승재","유준호"];
 const rosterDates=date=>Array.from({length:3},(_,i)=>{const d=new Date(date+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+i*7);return d.toISOString().slice(0,10)});
 const shortDate=date=>Number(date.slice(5,7))+"/"+Number(date.slice(8,10));
@@ -32,12 +32,7 @@ async function fetchSunday(date) {
   setOriginalNews(news);
   if (data.bulletin) {
    const bulletin = data.bulletin;
-   // Convert the legacy "주기도문" label only when the bulletin loads.
-   // The controlled input below must always reflect the user's actual edits.
-   const loadedExtras = { ...bulletin.extras };
-   if (loadedExtras.closingPrayer === '주기도문' || loadedExtras.closingPrayer == null)
-     loadedExtras.closingPrayer = '축도';
-   setDraft({ ...bulletin, extras: loadedExtras, news, rows: bulletin.rows.map((row, index) => ({ ...row, id: index + 1 })) });
+   setDraft({ ...bulletin, news, rows: bulletin.rows.map((row, index) => ({ ...row, id: index + 1 })) });
    setServerStatus(bulletin.status);
    setMessage('저장된 주보를 불러왔습니다.');
   } else {
