@@ -2,6 +2,7 @@ import React,{useState,useEffect,useRef} from 'react';import{ArrowLeft,ArrowUp,A
 import { summarizeChurchNewsChanges } from './newsReviewDiff.js';
 import IntercessionEditor from './IntercessionEditor.jsx';
 import ImprovementsEditor from './ImprovementsEditor.jsx';
+import AdminHymnRecommendations from './AdminHymnRecommendations.jsx';
 import AdminFold from './AdminFold.jsx';
 import { prayerLeaderDisplayName } from './prayerLeaderName.js';
 const base=[['경배와 찬양','다같이'],['조용한 기도','다같이 (인도자)'],['경배 찬송','19장'],['죄의 고백 / 용서의 말씀','인도자'],['교독','105번'],['대표 기도','양태중'],['찬송','382장'],['성경 봉독','요한복음 14장 9절'],['찬송','찬양대 · 은혜의 자리'],['말씀','박철학 선교사님'],['신앙 고백','사도신경'],['봉헌 찬송','516장']];
@@ -216,11 +217,13 @@ const reset=()=>{if(!confirm('현재 편집 내용을 지우고 예시 주보로
     <button type="button" className={settingsTab==='bible'?'active':''} onClick={()=>setSettingsTab('bible')}>성경 데이터</button>
     <button type="button" className={settingsTab==='praise'?'active':''} onClick={()=>setSettingsTab('praise')}>공통 악보</button>
     <button type="button" className={settingsTab==='likes'?'active':''} onClick={()=>setSettingsTab('likes')}>좋아요 통계</button>
+    <button type="button" className={settingsTab==='hymns'?'active':''} onClick={()=>setSettingsTab('hymns')}>찬송가 추천</button>
   </nav>
   {settingsTab==='design' ? <section className="admin-design-panel"><strong>교인용 주보 디자인</strong><div className="admin-design-choices"><button type="button" className={design==='basic'?'selected':''} disabled={designSaving} onClick={()=>saveDesign('basic')}>기본</button><button type="button" className={design==='revision1'?'selected':''} disabled={designSaving} onClick={()=>saveDesign('revision1')}>수정 1</button><button type="button" className={design==='revision2'?'selected':''} disabled={designSaving} onClick={()=>saveDesign('revision2')}>수정 2</button><button type="button" className={design==='revision3'?'selected':''} disabled={designSaving} onClick={()=>saveDesign('revision3')}>수정 3</button><a href="/" target="_blank" rel="noreferrer">주보 미리보기 ↗</a></div><small>선택 즉시 D1에 저장되며 모든 방문자에게 동일하게 적용됩니다.</small>{designMessage&&<p role="status">{designMessage}</p>}</section>
     : settingsTab==='reading' ? <ResponsiveReadings mode="body"/>
     : settingsTab==='bible' ? <BibleImport/>
     : settingsTab==='praise' ? <section className="admin-panel"><h2>조용한 기도 · 공통 악보</h2><label>매주 동일한 PDF 주소<input type="text" placeholder="/scores/praise.pdf" value={sharedPdf} onChange={e=>setSharedPdf(e.target.value)}/></label><p className="admin-help">모든 주일에 공통 적용됩니다. 아래의 별도 저장 버튼을 눌러야 반영됩니다.</p><button type="button" className="admin-save" disabled={sharedSaving} onClick={saveSharedPdf}>{sharedSaving?'저장 중...':'공통 악보 저장'}</button><p role="status">{sharedStatus}</p></section>
+    : settingsTab==='hymns' ? <AdminHymnRecommendations/>
     : settingsTab==='likes' ? <section className="admin-panel"><h1>날짜별 좋아요 통계</h1><LikeChart key={likesChartVersion}/><div className="admin-likes-reset"><strong>오늘의 좋아요 초기화</strong><p>오늘(비엔나 현지 시간)의 좋아요만 0으로 초기화합니다. 이전 날짜의 기록은 유지됩니다.</p><button type="button" disabled={resettingLikes} onClick={resetTodayLikes}>{resettingLikes?'초기화 중...':'오늘 좋아요 0으로 초기화'}</button>{likesResetMessage&&<p role="status">{likesResetMessage}</p>}</div></section>
     : null}
 </> : section==='bulletin' ? <>
