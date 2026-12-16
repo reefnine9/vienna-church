@@ -645,3 +645,26 @@ main[class*="bulletin-"] header .church-like-wrap .bulletin-like.heart-active sv
   .hymn-recommendations-fields { grid-template-columns:1fr; }
   .hymn-recommendations-toggle,.hymn-recommendations-submit { width:100%; }
 }
+
+/* Compact "보기/접기" control, like other expanded bulletin details. */
+.hymn-recommendations-toggle {
+  border:0;
+  background:transparent;
+  color:inherit;
+  font-size:.9em;
+  font-weight:650;
+  padding:4px 2px;
+  min-height:32px;
+  display:inline-flex;
+  gap:4px;
+  align-items:center;
+  width:auto;
+  border-radius:3px;
+  box-shadow:none;
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+.hymn-recommendations-toggle:hover { background:transparent; color:#315d7f; }
+@media(max-width:520px) {
+  .hymn-recommendations-toggle { width:auto; }
+}
