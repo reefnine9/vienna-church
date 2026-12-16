@@ -29,10 +29,22 @@ export async function initializeHymnRecommendations(db) {
   )`).run();
   await db.prepare('CREATE INDEX IF NOT EXISTS idx_hymn_rec_created ON hymn_recommendations(created_at DESC)').run();
 
-  // Existing data is not overwritten. The deterministic IDs make seeding
-  // idempotent even if two visitors load the page at the same time.
-  const seeded = await db.prepare("SELECT id FROM hymn_recommendations WHERE id='history-01'").first();
-  if (!seeded) {
+  // A separate marker prevents an administrator-deleted historical entry from
+  // reappearing when someone opens the public page again.
+  await db.prepare(`CREATE TABLE IF NOT EXISTS hymn_recommendation_meta (
+    key TEXT PRIMARY KEY
+  )`).run();
+  const marker = await db.prepare(
+    "SELECT key FROM hymn_recommendation_meta WHERE key='initial-history-v1'"
+  ).first();
+  if (marker) return;
+
+  // If the site has already seeded the old version, preserve existing edits
+  // and deletions rather than re-importing the original screenshot.
+  const oldSeed = await db.prepare(
+    "SELECT COUNT(*) AS count FROM hymn_recommendations WHERE source='history'"
+  ).first();
+  if (!Number(oldSeed?.count)) {
     await db.batch(INITIAL_HYMNS.map(([date,dateLabel,number,title,name],index) =>
       db.prepare(`INSERT OR IGNORE INTO hymn_recommendations
         (id,sunday_date,date_label,hymn_number,title,recommender,source)
@@ -40,4 +52,7 @@ export async function initializeHymnRecommendations(db) {
         .bind('history-'+String(index+1).padStart(2,'0'),date,dateLabel,number,title,name)
     ));
   }
+  await db.prepare(
+    "INSERT OR IGNORE INTO hymn_recommendation_meta(key) VALUES('initial-history-v1')"
+  ).run();
 }
