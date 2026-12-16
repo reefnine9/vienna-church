@@ -517,3 +517,131 @@ main[class*="bulletin-"] header .church-like-wrap .bulletin-like.heart-active sv
 .praise-score-overlay .score-pdf-full .score-pdf-drag-track{height:100%;min-height:0;grid-template-rows:minmax(0,1fr);align-items:center}
 .praise-score-overlay .score-pdf-full .score-pdf-drag-slide{height:100%;min-height:0;align-items:center;padding:8px;overflow:hidden}
 .praise-score-overlay .score-pdf-full .score-pdf-drag-slide .score-pdf-page{max-width:100%;max-height:100%;width:auto;height:auto}
+
+/* Hymn recommendations: collapsible public list and optional submission form. */
+.church-links .hymn-recommendations {
+  border-top:1px solid #e6e9ed;
+  margin-top:26px;
+  padding-top:18px;
+}
+.church-links .hymn-recommendations h2 { margin:0 0 10px; }
+.hymn-recommendations-description {
+  margin:0 0 14px;
+  line-height:1.75;
+  overflow-wrap:anywhere;
+}
+.hymn-recommendations-toggle {
+  border:1px solid #b8c5d3;
+  background:#f7f9fc;
+  color:#274560;
+  border-radius:9px;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  justify-content:center;
+  padding:10px 20px;
+  font:inherit;
+  font-weight:700;
+  cursor:pointer;
+}
+.hymn-recommendations-toggle:focus-visible,
+.hymn-recommendations-submit:focus-visible {
+  outline:2px solid #375f85;
+  outline-offset:3px;
+}
+.hymn-recommendations-panel {
+  margin-top:17px;
+  padding:16px 0;
+  border-top:1px solid #e5e9ef;
+}
+.hymn-recommendations-panel h3 {
+  font-size:1.02em;
+  font-weight:750;
+  margin:2px 0 14px;
+  color:#293a50;
+}
+.hymn-recommendations-table-wrap {
+  max-width:100%;
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+  border:1px solid #e0e6ee;
+  border-radius:10px;
+}
+.hymn-recommendations-table {
+  border-collapse:collapse;
+  width:100%;
+  min-width:450px;
+  font-size:.8em;
+  line-height:1.5;
+}
+.hymn-recommendations-table th,
+.hymn-recommendations-table td {
+  padding:9px 7px;
+  text-align:left;
+  vertical-align:top;
+  border-bottom:1px solid #e4e9ef;
+}
+.hymn-recommendations-table tr:last-child td { border-bottom:0; }
+.hymn-recommendations-table thead th {
+  background:#f1f5f9;
+  color:#304a67;
+  font-weight:800;
+  white-space:nowrap;
+}
+.hymn-recommendations-table td:first-child {
+  min-width:100px;
+  font-size:.96em;
+}
+.hymn-recommendations-table td:nth-child(2) { white-space:nowrap; min-width:55px; }
+.hymn-recommendations-table td:nth-child(3) { min-width:150px; }
+.hymn-recommendations-table td:last-child { white-space:nowrap; min-width:60px; }
+.hymn-recommendations-table tbody tr:nth-child(even) { background:#fafbfd; }
+.hymn-recommendations-form {
+  display:grid;
+  gap:12px;
+  padding:18px 0 6px;
+  margin-top:18px;
+  border-top:1px solid #e6eaf0;
+}
+.hymn-recommendations-form h3 { margin:0; }
+.hymn-recommendations-form p { margin:0; }
+.hymn-recommendations-form label {
+  display:grid;
+  gap:6px;
+  color:#455468;
+  font-size:.88em;
+  font-weight:700;
+  min-width:0;
+}
+.hymn-recommendations-form input {
+  border:1px solid #ccd7e2;
+  background:white;
+  color:#293644;
+  border-radius:8px;
+  padding:11px 12px;
+  width:100%;
+  min-width:0;
+  font:inherit;
+}
+.hymn-recommendations-form input:focus { outline:2px solid #a7bed3; }
+.hymn-recommendations-fields { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.hymn-recommendations-submit {
+  border:0;
+  border-radius:9px;
+  background:#294c72;
+  color:white;
+  font:inherit;
+  font-weight:750;
+  padding:12px 15px;
+  cursor:pointer;
+}
+.hymn-recommendations-submit:disabled { opacity:.55; cursor:default; }
+.hymn-recommendations-status { color:#315d7f; min-height:20px; font-size:.85em; }
+.hymn-recommendations-honeypot { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(100%); pointer-events:none; }
+@media(max-width:520px) {
+  .hymn-recommendations-panel { padding-top:12px; }
+  .hymn-recommendations-table { min-width:400px; font-size:.75em; }
+  .hymn-recommendations-table th,.hymn-recommendations-table td { padding:8px 5px; }
+  .hymn-recommendations-fields { grid-template-columns:1fr; }
+  .hymn-recommendations-toggle,.hymn-recommendations-submit { width:100%; }
+}
