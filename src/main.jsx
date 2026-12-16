@@ -1,4 +1,5 @@
 import React,{useState,useEffect,useRef} from 'react';import {createPortal} from 'react-dom';import{createRoot}from'react-dom/client';import{ChevronLeft,ChevronRight,ChevronDown,ChevronUp,Share2,Type,Church,Settings,Heart}from'lucide-react';import './style.css';import Admin from './Admin.jsx';import PdfScore,{usePreloadedScore} from './PdfScore.jsx';import ScorePanel from './ScorePanel.jsx';import LikeChart from './LikeChart.jsx';
+import HymnRecommendations from './HymnRecommendations.jsx';
 import { prayerLeaderDisplayName } from './prayerLeaderName.js';
 const sample={date:'2026-11-08',time:'낮 12시',sermon:'너를 보면 하나님이 살아 계신것을',rows:[['경배와 찬양','다같이'],['조용한 기도','다같이 (인도자)','stand'],['경배 찬송','19장','stand,hymn'],['죄의 고백 / 용서의 말씀','인도자','stand'],['교독','105번','reading'],['대표 기도','양태중'],['찬송','382장','hymn'],['성경 봉독','요한복음 14장 9절','scripture'],['찬송','찬양대 · 은혜의 자리'],['말씀','박철학 선교사님'],['신앙 고백','사도신경'],['봉헌 찬송','516장','hymn']]};
 function sunday(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+(7-x.getDay())%7);return x}
@@ -186,4 +187,4 @@ useEffect(()=>{try{localStorage.setItem('church-bulletin-font-size',String(size)
  onNextScore={activeScore.kind==='prayer'&&choirUrl
   ? ()=>setActiveScore({kind:'choir'})
   : undefined}
-/></div>,document.body)}<section className="church-links"><h2>YouTube</h2><p><a href="https://www.youtube.com/@ViennaKoreanChurch" target="_blank" rel="noopener noreferrer">https://www.youtube.com/@ViennaKoreanChurch</a></p><h2>오시는 길</h2><p><a href="https://maps.app.goo.gl/hLjsUfWWQM9aaJhx8" target="_blank" rel="noopener noreferrer">Google 지도에서 오시는 길 보기</a></p></section><footer>비엔나교회 · 모바일 주보</footer></main>}createRoot(document.getElementById('root')).render((location.pathname==='/admin'||location.pathname==='/admin/')?<Admin/>:<App/>);
+/></div>,document.body)}<section className="church-links"><h2>YouTube</h2><p><a href="https://www.youtube.com/@ViennaKoreanChurch" target="_blank" rel="noopener noreferrer">https://www.youtube.com/@ViennaKoreanChurch</a></p><h2>오시는 길</h2><p><a href="https://maps.app.goo.gl/hLjsUfWWQM9aaJhx8" target="_blank" rel="noopener noreferrer">Google 지도에서 오시는 길 보기</a></p><HymnRecommendations/></section><footer>비엔나교회 · 모바일 주보</footer></main>}createRoot(document.getElementById('root')).render((location.pathname==='/admin'||location.pathname==='/admin/')?<Admin/>:<App/>);
