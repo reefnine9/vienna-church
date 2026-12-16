@@ -452,3 +452,22 @@
   text-align:left;
 }
 #admin-bulletin-news { scroll-margin-top:16px; }
+
+/* Admin hymn recommendation catalog, independent of weekly bulletin editing. */
+.admin-hymn-editor h2 { margin:0 0 10px; }
+.admin-hymn-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:18px 0 10px; }
+.admin-hymn-status { min-height:18px; font-size:13px; color:#315477; }
+.admin-hymn-list { display:grid; gap:12px; }
+.admin-hymn-item { border:1px solid #e0e7ef; border-radius:10px; padding:14px; background:#fbfcfe; }
+.admin-hymn-item-heading { display:flex; justify-content:space-between; gap:10px; align-items:start; }
+.admin-hymn-item-heading strong { min-width:0; overflow-wrap:anywhere; }
+.admin-hymn-item-heading small { white-space:nowrap; color:#788598; }
+.admin-hymn-summary { margin:8px 0 10px; color:#576879; font-size:13px; }
+.admin-hymn-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; margin-top:12px; }
+.admin-hymn-fields label { min-width:0; display:grid; gap:5px; font-size:13px; }
+.admin-hymn-fields input { min-width:0; width:100%; padding:10px; border:1px solid #cdd8e5; border-radius:8px; font:inherit; }
+.admin-hymn-title-field { grid-column:1/-1; }
+.admin-hymn-actions { display:flex; justify-content:flex-end; gap:9px; margin-top:12px; }
+.admin-hymn-actions button { min-width:72px; min-height:38px; }
+.admin-hymn-delete { color:#9e3434; border-color:#e8caca; }
+@media(max-width:520px){.admin-hymn-fields{grid-template-columns:1fr;}.admin-hymn-title-field{grid-column:auto;}}
