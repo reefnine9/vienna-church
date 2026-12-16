@@ -51,3 +51,18 @@ CREATE TABLE IF NOT EXISTS improvement_suggestions (
 );
 CREATE INDEX IF NOT EXISTS idx_improvement_suggestions_created
  ON improvement_suggestions(created_at DESC);
+
+-- Public hymn recommendation list. Historical entries are seeded once by the
+-- Functions API; new congregation suggestions are appended to this table.
+CREATE TABLE IF NOT EXISTS hymn_recommendations (
+ id TEXT PRIMARY KEY,
+ sunday_date TEXT NOT NULL DEFAULT '',
+ date_label TEXT NOT NULL DEFAULT '',
+ hymn_number TEXT NOT NULL DEFAULT '',
+ title TEXT NOT NULL,
+ recommender TEXT NOT NULL DEFAULT '',
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ source TEXT NOT NULL DEFAULT 'member'
+);
+CREATE INDEX IF NOT EXISTS idx_hymn_rec_created
+ ON hymn_recommendations(created_at DESC);
