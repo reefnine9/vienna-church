@@ -73,17 +73,17 @@ export default function HymnRecommendations() {
   }
 
   return <section className="hymn-recommendations" aria-labelledby="hymn-recommendations-heading">
-    <h2 id="hymn-recommendations-heading">찬송가 추천</h2>
-    <p className="hymn-recommendations-description">
-      그동안 추천된 찬송가를 확인하시고 예배 때 부르고 싶은 찬송가를 추천해주세요
-    </p>
-    <button type="button" className="hymn-recommendations-toggle"
-      aria-expanded={open} aria-controls="hymn-recommendations-panel"
-      onClick={() => setOpen(current => !current)}>
-      {open ? <>접기 <ChevronUp size={16}/></> : <>보기 <ChevronDown size={16}/></>}
-    </button>
+    <h2 id="hymn-recommendations-heading" className="hymn-recommendations-heading">
+      <button type="button" className="hymn-recommendations-toggle"
+        aria-label={open ? '찬송가 추천 접기' : '찬송가 추천 펼치기'}
+        aria-expanded={open} aria-controls="hymn-recommendations-panel"
+        onClick={() => setOpen(current => !current)}>
+        <span>찬송가 추천</span>
+        {open ? <ChevronUp size={19} aria-hidden="true"/> : <ChevronDown size={19} aria-hidden="true"/>}
+      </button>
+    </h2>
     {open && <div id="hymn-recommendations-panel" className="hymn-recommendations-panel">
-      <h3>지금까지 추천된 찬송가</h3>
+      <p className="hymn-recommendations-description">예배 때 부르고 싶은 찬송가를 추천해 주세요.</p>
       {loading && <p role="status">추천 목록을 불러오는 중입니다.</p>}
       {loadError && <p role="alert">{loadError} <button type="button"
         onClick={() => { setLoadError(''); setRetry(count => count + 1); }}>
@@ -98,35 +98,31 @@ export default function HymnRecommendations() {
             <td>{item.title}</td>
             <td>{item.recommender || '—'}</td>
           </tr>)}</tbody>
+          <tfoot><tr className="hymn-recommendations-entry">
+            <td>오늘</td>
+            <td><input aria-label="추천 찬송가 번호" form="hymn-recommendations-form"
+              type="text" inputMode="numeric" maxLength={8}
+              placeholder="번호" value={number} disabled={saving}
+              onChange={event => setNumber(event.target.value)} /></td>
+            <td><input aria-label="추천 찬송가 제목" form="hymn-recommendations-form"
+              type="text" maxLength={120} required
+              placeholder="찬송가 제목" value={title} disabled={saving}
+              onChange={event => setTitle(event.target.value)} /></td>
+            <td><input aria-label="추천자 이름" form="hymn-recommendations-form"
+              type="text" maxLength={40} placeholder="이름" value={recommender}
+              disabled={saving} onChange={event => setRecommender(event.target.value)} /></td>
+          </tr></tfoot>
         </table>
       </div>}
-      <form className="hymn-recommendations-form" onSubmit={submit}>
-        <h3>찬송가 추천하기</h3>
-        <p>예배 때 함께 부르고 싶은 찬송가를 적어주세요.</p>
-        <div className="hymn-recommendations-fields">
-          <label>찬송가 번호 (선택)
-            <input type="text" inputMode="numeric" maxLength={8}
-              placeholder="예: 325장" value={number} disabled={saving}
-              onChange={event => setNumber(event.target.value)} />
-          </label>
-          <label>추천자 이름 (선택)
-            <input type="text" maxLength={40} placeholder="이름"
-              value={recommender} disabled={saving}
-              onChange={event => setRecommender(event.target.value)} />
-          </label>
-        </div>
-        <label>찬송가 제목 <span aria-hidden="true">*</span>
-          <input type="text" maxLength={120} required
-            placeholder="예: 예수가 함께 계시니" value={title}
-            disabled={saving} onChange={event => setTitle(event.target.value)} />
-        </label>
+      <form id="hymn-recommendations-form" className="hymn-recommendations-inline-form"
+        onSubmit={submit}>
         <div className="hymn-recommendations-honeypot" aria-hidden="true">
           <label>웹사이트<input tabIndex={-1} autoComplete="off" type="text"
             value={website} onChange={event => setWebsite(event.target.value)}/></label>
         </div>
         <button type="submit" className="hymn-recommendations-submit"
           disabled={!loaded || saving || !title.trim()}>
-          {saving ? '등록 중…' : '찬송가 추천 등록'}
+          {saving ? '등록 중…' : '추천 등록'}
         </button>
         <p className="hymn-recommendations-status" role="status">{message}</p>
       </form>
