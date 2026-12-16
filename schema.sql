@@ -66,3 +66,8 @@ CREATE TABLE IF NOT EXISTS hymn_recommendations (
 );
 CREATE INDEX IF NOT EXISTS idx_hymn_rec_created
  ON hymn_recommendations(created_at DESC);
+
+-- A one-time marker preserves administrator changes and deletions to image-seeded hymns.
+CREATE TABLE IF NOT EXISTS hymn_recommendation_meta (
+ key TEXT PRIMARY KEY
+);
