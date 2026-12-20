@@ -817,7 +817,7 @@ main.bulletin-revision3 {
   border-radius:0 0 24px 24px;
   background:
     linear-gradient(90deg,rgba(13,28,49,.92) 1%,rgba(21,38,61,.67) 56%,rgba(29,39,66,.3)),
-    linear-gradient(180deg,#172e4a 0%,#37455d 53%,#755459 100%),
+    linear-gradient(180deg,rgba(23,46,74,.68) 0%,rgba(55,69,93,.54) 53%,rgba(117,84,89,.54) 100%),
     url('/images/church-christmas-original.jpg') center 43%/cover no-repeat;
   box-shadow:0 12px 25px rgba(37,43,64,.1);
 }
