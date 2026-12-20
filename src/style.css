@@ -815,10 +815,8 @@ main.bulletin-revision3 {
   overflow:hidden;
   border:0;
   border-radius:0 0 24px 24px;
-  background:
-    linear-gradient(90deg,rgba(13,28,49,.92) 1%,rgba(21,38,61,.67) 56%,rgba(29,39,66,.3)),
-    linear-gradient(180deg,rgba(23,46,74,.68) 0%,rgba(55,69,93,.54) 53%,rgba(117,84,89,.54) 100%),
-    url('https://commons.wikimedia.org/wiki/Special:FilePath/20231222.Christkindlmarkt_in_Wien%2C_Rathausplatz.-015.jpg?width=1280') center 43%/cover no-repeat;
+  /* Show the Vienna market photograph in its natural colours. */
+  background:#273b4d url('https://commons.wikimedia.org/wiki/Special:FilePath/20231222.Christkindlmarkt_in_Wien%2C_Rathausplatz.-015.jpg?width=1280') center 43%/cover no-repeat;
   box-shadow:0 12px 25px rgba(37,43,64,.1);
 }
 .bulletin-revision3 .christmas-hero::before {
@@ -827,10 +825,8 @@ main.bulletin-revision3 {
   z-index:0;
   inset:0;
   pointer-events:none;
-  background:
-    radial-gradient(circle at 75% 16%,rgba(255,215,123,.3),transparent 16%),
-    radial-gradient(circle at 12% 65%,rgba(234,170,109,.25),transparent 26%),
-    linear-gradient(0deg,rgba(14,32,55,.47),transparent 36%);
+  /* Only a very light shade behind the overlaid title, no full-image tint. */
+  background:linear-gradient(270deg,rgba(15,27,42,.22),transparent 63%);
 }
 .bulletin-revision3 .christmas-hero::after {
   content:'';
@@ -928,7 +924,7 @@ main.bulletin-revision3 {
   bottom:0;
   left:0;right:0;
   height:40px;
-  background:linear-gradient(0deg,rgba(247,248,251,.9),transparent);
+  background:linear-gradient(0deg,rgba(247,248,251,.45),transparent);
   z-index:2;
 }
 .bulletin-revision3 .datebar {
