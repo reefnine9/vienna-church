@@ -1,7 +1,7 @@
 import { reviewBulletinNews } from '../../_lib/news-language-review.js';
 import { readStoredNews } from '../../_lib/news-copy-edits.js';
 import { issueBulletinReview, reply, sameOrigin, validBulletinReview } from '../../_lib/auth.js';
-import {isServiceDate} from '../../_lib/service-dates.js';
+import {isServiceDate, adjacentServiceDate} from '../../_lib/service-dates.js';
 const validDate=isServiceDate;
 const clean=(v,max)=>typeof v==='string'?v.trim().slice(0,max):'';
 const idFor=d=>'bulletin-'+d;
@@ -11,15 +11,11 @@ const reviewSnapshot = (data, extras, news, needsReview) => [
  data.rows.map(({ name, value, kind, standing }) => [name, value, kind, standing]),
  extras, news, needsReview,
 ];
-const rosterDates=date=>Array.from({length:3},(_,i)=>{const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+7*i);return d.toISOString().slice(0,10)});
+const rosterDates=date=>[date,adjacentServiceDate(date,1),adjacentServiceDate(adjacentServiceDate(date,1),1)];
 const shortDate=d=>Number(d.slice(5,7))+'/'+Number(d.slice(8,10));
 const annualRowSlots={'경배 찬송':'opening_hymn','교독':'responsive_reading','교독문':'responsive_reading','대표 기도':'prayer_leader','봉헌 찬송':'offertory_hymn'};
 
-function previousSundayFor(date) {
- const previous = new Date(date + 'T12:00:00Z');
- previous.setUTCDate(previous.getUTCDate() - 7);
- return previous.toISOString().slice(0, 10);
-}
+function previousSundayFor(date) { return adjacentServiceDate(date,-1); }
 
 async function findReviewedNews(db, date) {
  const previousSunday = previousSundayFor(date);
