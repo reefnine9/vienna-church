@@ -757,3 +757,37 @@ main[class*="bulletin-"] header .church-like-wrap .bulletin-like.heart-active sv
   .hymn-recommendations-inline-form .hymn-recommendations-submit { width:auto; }
   .hymn-recommendations-table { min-width:400px; }
 }
+
+/* Only the 2026-12-25 "성탄 찬송" row: unobtrusive right-aligned song titles. */
+.order .value .christmas-choir-detail {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:3px;
+  min-width:0;
+  text-align:right;
+  line-height:1.35;
+}
+.order .value .christmas-choir-person {
+  font-size:1em;
+  font-weight:400;
+}
+.order .value .christmas-choir-songs {
+  font-size:.68em;
+  font-weight:400;
+  opacity:.88;
+  overflow-wrap:anywhere;
+  line-height:1.4;
+}
+.order button.value:has(.christmas-choir-detail) {
+  align-items:flex-start;
+  max-width:67%;
+}
+.order button.value:has(.christmas-choir-detail)>svg {
+  flex-shrink:0;
+  margin-top:4px;
+}
+@media (max-width:520px) {
+  .order button.value:has(.christmas-choir-detail) {max-width:69%;}
+  .order .value .christmas-choir-songs {font-size:.64em;}
+}
