@@ -2,6 +2,7 @@ import { editPublishedNews, storedNewsText } from './news-copy-edits.js';
 import { bulletinReadError } from './temporary-bulletin.js';
 import { likeDayRange, likeDayTotal, withLikesSchema } from './likes.js';
 import { INTERCESSION_ID, INTERCESSION_START, INITIAL_INTERCESSION } from './intercession.js';
+import {adjacentServiceDate} from './service-dates.js';
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status,
@@ -32,7 +33,7 @@ function bulletinQuery(db, date) {
       )) AS news_json,
       (SELECT json_group_array(json_object('sunday_date', sunday_date, 'slot', slot, 'value', value))
         FROM annual_schedule
-        WHERE sunday_date BETWEEN published.sunday_date AND date(published.sunday_date, '+14 days')
+        WHERE sunday_date BETWEEN published.sunday_date AND date(published.sunday_date, '+20 days')
       ) AS schedule_json,
       (SELECT body FROM announcements WHERE id = 'church-lunch-schedule-v1') AS lunch_json,
       (SELECT body FROM announcements WHERE id = '${INTERCESSION_ID}') AS intercession_body,
@@ -69,11 +70,8 @@ function formatBulletin(row) {
     return { ...announcement, body: editPublishedNews(bulletin.sunday_date, announcement.body) };
   });
   const schedule = JSON.parse(schedule_json || '[]');
-  const dates = [0, 7, 14].map(offset => {
-    const date = new Date(bulletin.sunday_date + 'T12:00:00Z');
-    date.setUTCDate(date.getUTCDate() + offset);
-    return date.toISOString().slice(0, 10);
-  });
+  const firstNext = adjacentServiceDate(bulletin.sunday_date,1);
+  const dates = [bulletin.sunday_date, firstNext, adjacentServiceDate(firstNext,1)];
   const byDate = {};
   for (const entry of schedule) {
     const values = byDate[entry.sunday_date] ||= {};
