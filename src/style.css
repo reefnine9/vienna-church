@@ -791,3 +791,213 @@ main[class*="bulletin-"] header .church-like-wrap .bulletin-like.heart-active sv
   .order button.value:has(.christmas-choir-detail) {max-width:69%;}
   .order .value .christmas-choir-songs {font-size:.64em;}
 }
+
+/* Christmas revision 3 – 2026 special worship edition.
+   This style is rendered only for the Dec 25 bulletin; all weekly data and
+   expandable score/readings remain the original interactive components. */
+main.bulletin-revision3 {
+  background:#fffdfa;
+  color:#243246;
+  padding-bottom:26px;
+}
+.bulletin-revision3 header {
+  border-bottom:0;
+  padding-bottom:16px;
+}
+.bulletin-revision3 header .brand h1 {color:#27364c;}
+.bulletin-revision3 header .church-cross {color:#a68356;}
+.bulletin-revision3 .christmas-hero {
+  isolation:isolate;
+  position:relative;
+  display:block;
+  height:clamp(230px,47vw,305px);
+  margin:0 -20px;
+  overflow:hidden;
+  border:0;
+  border-radius:0 0 24px 24px;
+  background:
+    linear-gradient(90deg,rgba(13,28,49,.92) 1%,rgba(21,38,61,.67) 56%,rgba(29,39,66,.3)),
+    linear-gradient(180deg,#172e4a 0%,#37455d 53%,#755459 100%),
+    url('/images/church-christmas-original.jpg') center 43%/cover no-repeat;
+  box-shadow:0 12px 25px rgba(37,43,64,.1);
+}
+.bulletin-revision3 .christmas-hero::before {
+  content:'';
+  position:absolute;
+  z-index:0;
+  inset:0;
+  pointer-events:none;
+  background:
+    radial-gradient(circle at 75% 16%,rgba(255,215,123,.3),transparent 16%),
+    radial-gradient(circle at 12% 65%,rgba(234,170,109,.25),transparent 26%),
+    linear-gradient(0deg,rgba(14,32,55,.47),transparent 36%);
+}
+.bulletin-revision3 .christmas-hero::after {
+  content:'';
+  position:absolute;
+  z-index:3;
+  bottom:-37px;
+  left:-5%;
+  width:115%;
+  height:70px;
+  border-radius:50% 50% 0 0;
+  background:linear-gradient(180deg,#f7f5f2,#fffdfa);
+  pointer-events:none;
+}
+.bulletin-revision3 .christmas-sky-stars {
+  position:absolute;inset:0;pointer-events:none;z-index:1;
+  background-image:
+    radial-gradient(1.7px 1.7px at 14% 12%,#ffe8ba 97%,transparent),
+    radial-gradient(1px 1px at 33% 17%,#fff5ce 98%,transparent),
+    radial-gradient(1.5px 1.5px at 47% 33%,#ffe5ae 98%,transparent),
+    radial-gradient(1px 1px at 84% 47%,#fff 98%,transparent),
+    radial-gradient(1.5px 1.5px at 93% 17%,#fff 98%,transparent),
+    radial-gradient(1px 1px at 61% 65%,#fff1c0 98%,transparent);
+}
+.bulletin-revision3 .christmas-sky-stars span {
+  position:absolute;
+  width:2px;height:2px;
+  border-radius:50%;
+  background:#fff2c9;
+  opacity:.8;
+}
+.bulletin-revision3 .christmas-sky-stars span:nth-child(1){left:19%;top:38%}
+.bulletin-revision3 .christmas-sky-stars span:nth-child(2){left:57%;top:12%}
+.bulletin-revision3 .christmas-sky-stars span:nth-child(3){left:41%;top:70%}
+.bulletin-revision3 .christmas-sky-stars span:nth-child(4){left:89%;top:30%}
+.bulletin-revision3 .christmas-sky-stars span:nth-child(5){left:78%;top:77%}
+.bulletin-revision3 .christmas-sky-stars span:nth-child(6){left:11%;top:80%}
+.bulletin-revision3 .christmas-sky-stars span:nth-child(7){left:67%;top:47%}
+.bulletin-revision3 .christmas-hero-pine{
+  position:absolute;z-index:1;right:-15px;top:-18px;
+  width:165px;height:106px;opacity:.85;
+  background:
+    radial-gradient(ellipse at 75% 10%,#a83f3c 0 5px,transparent 6px),
+    radial-gradient(ellipse at 66% 25%,#cb7544 0 5px,transparent 6px),
+    repeating-conic-gradient(from 25deg at 83% 3%,#233f36 0 10deg,#467154 12deg 17deg,transparent 19deg 29deg);
+  transform:rotate(12deg);
+  mask-image:radial-gradient(ellipse at 87% 2%,black 32%,transparent 70%);
+}
+.bulletin-revision3 .christmas-nativity {
+  position:absolute;bottom:15px;left:2%;
+  z-index:2;
+  width:clamp(110px,29%,174px);
+  height:auto;
+  filter:drop-shadow(0 7px 12px rgba(6,14,30,.4));
+}
+.bulletin-revision3 .christmas-hero-copy {
+  position:absolute;
+  z-index:2;
+  inset:20px 20px 52px 25%;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  justify-content:center;
+  text-align:right;
+  color:#fff9ed;
+  text-shadow:0 2px 8px rgba(0,0,0,.4);
+}
+.bulletin-revision3 .christmas-hero-date {
+  display:inline-block;
+  max-width:100%;
+  border:1px solid rgba(255,234,189,.54);
+  background:rgba(112,29,44,.78);
+  border-radius:30px;
+  padding:6px 12px;
+  font-size:clamp(11px,2.4vw,14px);
+  letter-spacing:.02em;
+}
+.bulletin-revision3 .christmas-hero-copy h2 {
+  color:#fffaf0;
+  font-size:clamp(24px,6.7vw,40px);
+  font-weight:800;
+  line-height:1.26;
+  letter-spacing:-.055em;
+  margin:16px 0 3px;
+  word-break:keep-all;
+}
+.bulletin-revision3 .christmas-hero-copy p {
+  margin:3px 0 0;
+  font-size:clamp(13px,3vw,18px);
+  font-style:italic;
+  color:#f5d7a4;
+  letter-spacing:.04em;
+}
+.bulletin-revision3 .christmas-hero-snow {
+  position:absolute;
+  bottom:0;
+  left:0;right:0;
+  height:40px;
+  background:linear-gradient(0deg,rgba(247,248,251,.9),transparent);
+  z-index:2;
+}
+.bulletin-revision3 .datebar {
+  position:relative;
+  z-index:4;
+  margin:12px 0 17px;
+  background:#fcf7f0;
+  border:1px solid #e8dccb;
+  border-radius:12px;
+  padding:13px 10px;
+}
+.bulletin-revision3 .datebar strong{color:#7b2636;}
+.bulletin-revision3 .datebar span{color:#715a58;}
+.bulletin-revision3 .bulletin-section-heading{
+  color:#6c2333;
+  font-weight:800;
+  border-bottom:2px solid #b68b65;
+  padding-bottom:11px;
+}
+.bulletin-revision3 .orders{
+  border-top:0;
+  background:#fff;
+  border-radius:13px;
+  padding:0 13px 7px;
+  box-shadow:0 3px 18px rgba(63,47,38,.065);
+  border:1px solid #f1e7de;
+}
+.bulletin-revision3 .order{
+  border-bottom:1px solid #efe6df;
+  background:transparent;
+}
+.bulletin-revision3 .order>span:first-child{color:#27364d;}
+.bulletin-revision3 .order .value {color:#6b6d79;}
+.bulletin-revision3 .notice{
+  background:#faf3ec;
+  color:#81645e;
+}
+.bulletin-revision3 .expanded{background:#fcf7f1;border-radius:10px;}
+.bulletin-revision3 .sermon{background:#f8f2eb;border-left:3px solid #be986c;}
+.bulletin-revision3 .news h2,.bulletin-revision3 .community-section h2,
+.bulletin-revision3 .lunch-section h2,.bulletin-revision3 .church-links h2{
+  color:#752d3b;border-color:#e8d8ca;
+}
+.bulletin-revision3 .church-links{
+  padding-bottom:42px;
+  background:linear-gradient(to top,rgba(247,241,234,.54),transparent 66%);
+}
+.bulletin-revision3 footer{
+  position:relative;
+  border-top:1px solid #e3d8cd;
+  padding-top:38px;
+  background:url('/images/vienna-bulletin-skyline.svg') bottom center/contain no-repeat;
+}
+@media (max-width:520px) {
+  .bulletin-revision3 .christmas-hero {
+    height:230px;
+  }
+  .bulletin-revision3 .christmas-hero-copy{
+    inset:17px 17px 42px 25%;
+  }
+  .bulletin-revision3 .christmas-nativity{
+    width:123px;left:0;bottom:9px;
+  }
+  .bulletin-revision3 .christmas-hero-copy h2 {
+    font-size:clamp(22px,6.3vw,31px);
+  }
+  .bulletin-revision3 .orders {padding:0 9px 5px;}
+  .bulletin-revision3 .datebar {padding:12px 7px;}
+}
+@media (prefers-reduced-motion:reduce) {
+  .bulletin-revision3 .christmas-hero * { animation:none !important; }
+}
