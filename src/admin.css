@@ -534,3 +534,31 @@
 .admin-hymn-table td.admin-hymn-move { min-width:78px; white-space:nowrap; }
 .admin-hymn-move { text-align:center; }
 .admin-hymn-move button { min-width:30px; min-height:32px; padding:3px 6px; margin:2px; font-size:12px; }
+
+/* Christmas and year-end services are separate dated bulletins. */
+.admin-special-service-links {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  margin:8px 0 12px;
+  font-size:13px;
+}
+.admin-special-service-links span { color:#64748b; font-weight:650; }
+.admin-special-service-links button {
+  border:1px solid #cbd9e7;
+  border-radius:8px;
+  padding:8px 11px;
+  background:#f7f9fc;
+  color:#32536f;
+  cursor:pointer;
+  font:inherit;
+}
+.admin-special-service-links button.active {
+  background:#dcebf7;
+  border-color:#83a8c8;
+  font-weight:750;
+}
+.admin-special-service-links button:disabled { opacity:.55; cursor:default; }
+.annual-table tr.annual-special-service th { background:#e9f2fb; color:#214b72; font-weight:800; }
+.annual-table tr.annual-special-service td { background:#f8fbff; }
