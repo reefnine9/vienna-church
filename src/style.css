@@ -144,7 +144,7 @@ main.bulletin-revision3{background:#fffcf8;color:#1b2b3c}
 .bulletin-revision3 .church-cross{font-size:45.5px;line-height:1;color:#970d20;font-family:Georgia,serif}
 .bulletin-revision3 .tools button{border:1px solid #eadfda;background:#fff;color:#821224}
 .bulletin-revision3 .tools button:last-child{border-color:#970d20;border-radius:18px;font-weight:700;width:52px;flex-basis:52px}
-.bulletin-revision3 .christmas-hero{position:relative;height:clamp(205px,58vw,330px);margin:0 -20px 0;background:#8e4a37 url('/images/church-christmas-original.jpg') center 44%/cover no-repeat;overflow:hidden;border-top:4px solid #980c22;border-bottom:5px solid #980c22;border-radius:0 0 48% 8% / 0 0 8% 3%}
+.bulletin-revision3 .christmas-hero{position:relative;height:clamp(205px,58vw,330px);margin:0 -20px 0;background:#8e4a37 url('https://commons.wikimedia.org/wiki/Special:FilePath/20231222.Christkindlmarkt_in_Wien%2C_Rathausplatz.-015.jpg?width=1280') center 44%/cover no-repeat;overflow:hidden;border-top:4px solid #980c22;border-bottom:5px solid #980c22;border-radius:0 0 48% 8% / 0 0 8% 3%}
 .bulletin-revision3 .christmas-hero:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(38,20,17,.67),rgba(38,20,17,.1) 72%)}
 .bulletin-revision3 .christmas-hero-text{position:absolute;left:8%;top:36%;color:white;text-shadow:0 2px 9px #362b25}
 .bulletin-revision3 .christmas-hero-text strong{font-size:clamp(25px,6.4vw,43px);letter-spacing:-.055em;font-weight:800}
@@ -818,7 +818,7 @@ main.bulletin-revision3 {
   background:
     linear-gradient(90deg,rgba(13,28,49,.92) 1%,rgba(21,38,61,.67) 56%,rgba(29,39,66,.3)),
     linear-gradient(180deg,rgba(23,46,74,.68) 0%,rgba(55,69,93,.54) 53%,rgba(117,84,89,.54) 100%),
-    url('/images/church-christmas-original.jpg') center 43%/cover no-repeat;
+    url('https://commons.wikimedia.org/wiki/Special:FilePath/20231222.Christkindlmarkt_in_Wien%2C_Rathausplatz.-015.jpg?width=1280') center 43%/cover no-repeat;
   box-shadow:0 12px 25px rgba(37,43,64,.1);
 }
 .bulletin-revision3 .christmas-hero::before {
@@ -1000,4 +1000,19 @@ main.bulletin-revision3 {
 }
 @media (prefers-reduced-motion:reduce) {
   .bulletin-revision3 .christmas-hero * { animation:none !important; }
+}
+
+/* Photo: Bybbisch94, 2023 Rathausplatz Christmas market, CC BY 4.0.
+   Direct Commons file URL lets the page use a resized image on mobile. */
+.bulletin-revision3 .christmas-photo-credit {
+  margin:8px 2px 0;
+  color:#766b67;
+  font-size:11px;
+  line-height:1.55;
+  text-align:right;
+}
+.bulletin-revision3 .christmas-photo-credit a {
+  color:#755060;
+  text-decoration:underline;
+  text-underline-offset:2px;
 }
