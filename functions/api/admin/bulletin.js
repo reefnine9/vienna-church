@@ -1,7 +1,8 @@
 import { reviewBulletinNews } from '../../_lib/news-language-review.js';
 import { readStoredNews } from '../../_lib/news-copy-edits.js';
 import { issueBulletinReview, reply, sameOrigin, validBulletinReview } from '../../_lib/auth.js';
-const validDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&!Number.isNaN(Date.parse(s+'T12:00:00Z'))&&new Date(s+'T12:00:00Z').toISOString().slice(0,10)===s&&new Date(s+'T12:00:00Z').getUTCDay()===0;
+import {isServiceDate} from '../../_lib/service-dates.js';
+const validDate=isServiceDate;
 const clean=(v,max)=>typeof v==='string'?v.trim().slice(0,max):'';
 const idFor=d=>'bulletin-'+d;
 const fail=(error,status=400)=>reply({error},status);
