@@ -27,3 +27,12 @@ export function yearServiceDates(year) {
   }
   return dates.concat(Object.keys(SPECIAL_SERVICES).filter(date => date.startsWith(year + '-'))).sort();
 }
+
+export function adjacentServiceDate(date, direction) {
+  const year=Number(String(date).slice(0,4));
+  if(!Number.isInteger(year)||year<2020||year>2100) return date;
+  const dates=[...yearServiceDates(year-1),...yearServiceDates(year),...yearServiceDates(year+1)];
+  const index=dates.indexOf(date);
+  if(index<0)return date;
+  return dates[Math.max(0,Math.min(dates.length-1,index+(direction<0?-1:1)))];
+}
