@@ -50,7 +50,7 @@ function BulletinUnavailable({ error }) {
   : '잠시 후 다시 시도해 주세요.';
 
  return <section className="empty" aria-live="polite">
-  <h2>{error ? '프로그램 오류로 잠시 주보가 안 됩니다.' : '해당 주일의 주보가 아직 등록되지 않았습니다.'}</h2>
+  <h2>{error ? '프로그램 오류로 잠시 주보가 안 됩니다.' : '해당 예배일의 주보가 아직 게시되지 않았습니다.'}</h2>
   <p>{error ? errorDetails : '관리자가 아직 이 날짜의 주보를 게시하지 않았습니다.'}</p>
  </section>;
 }
