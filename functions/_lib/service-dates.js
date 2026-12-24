@@ -36,3 +36,15 @@ export function adjacentServiceDate(date, direction) {
   if(index<0)return date;
   return dates[Math.max(0,Math.min(dates.length-1,index+(direction<0?-1:1)))];
 }
+
+/** Feature the Christmas bulletin on 24–25 December in Vienna local time.
+ * An explicit date selected by the visitor always takes precedence.
+ */
+export function featuredBulletinDate(now = new Date()) {
+  const local = new Intl.DateTimeFormat('en-CA', {
+    timeZone:'Europe/Vienna', year:'numeric', month:'2-digit', day:'2-digit',
+  }).formatToParts(now);
+  const fields = Object.fromEntries(local.map(part => [part.type,part.value]));
+  const day = fields.year + '-' + fields.month + '-' + fields.day;
+  return day === '2026-12-24' || day === '2026-12-25' ? '2026-12-25' : null;
+}
