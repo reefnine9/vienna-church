@@ -5,13 +5,13 @@ import ImprovementsEditor from './ImprovementsEditor.jsx';
 import AdminHymnRecommendations from './AdminHymnRecommendations.jsx';
 import AdminFold from './AdminFold.jsx';
 import { prayerLeaderDisplayName } from './prayerLeaderName.js';
-import {adjacentServiceDate, SPECIAL_SERVICES} from '../functions/_lib/service-dates.js';
+import {adjacentServiceDate, SPECIAL_SERVICES, featuredBulletinDate} from '../functions/_lib/service-dates.js';
 const base=[['경배와 찬양','다같이'],['조용한 기도','다같이 (인도자)'],['경배 찬송','19장'],['죄의 고백 / 용서의 말씀','인도자'],['교독','105번'],['대표 기도','양태중'],['찬송','382장'],['성경 봉독','요한복음 14장 9절'],['찬송','찬양대 · 은혜의 자리'],['말씀','박철학 선교사님'],['신앙 고백','사도신경'],['봉헌 찬송','516장']];
 const initial=()=>({date:'2026-11-08',time:'12:00',sermon:'너를 보면 하나님이 살아 계신것을',scripture:'요한복음 14장 9절',preacher:'박철학 선교사님',news:'',extras:{sendingSong:'',closingPrayer:'',servants:'',intercession:'',choirPdfUrl:''},rows:base.map(([name,value],i)=>({id:i+1,name,value}))});
 const leaders=["김기현","이승재","유준호"];
 const rosterDates=date=>[date,adjacentServiceDate(date,1),adjacentServiceDate(adjacentServiceDate(date,1),1)];
 const shortDate=date=>Number(date.slice(5,7))+"/"+Number(date.slice(8,10));
-const upcomingSunday=()=>{const now=new Date();const d=new Date(now.getFullYear(),now.getMonth(),now.getDate());d.setDate(d.getDate()+(7-d.getDay())%7);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+const upcomingSunday=()=>{const featured=featuredBulletinDate();if(featured)return featured;const now=new Date();const d=new Date(now.getFullYear(),now.getMonth(),now.getDate());d.setDate(d.getDate()+(7-d.getDay())%7);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
 const key='vienna-church-admin-draft-v1';
 function load(){let draft=initial();try{const x=JSON.parse(localStorage.getItem(key));if(x&&Array.isArray(x.rows))draft=x}catch{}return {...draft,date:upcomingSunday()}}
 function AdminEditor({onLogout}){const [section,setSection]=useState('bulletin');
