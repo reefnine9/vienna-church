@@ -2,7 +2,7 @@ import { editPublishedNews, storedNewsText } from './news-copy-edits.js';
 import { bulletinReadError } from './temporary-bulletin.js';
 import { likeDayRange, likeDayTotal, withLikesSchema } from './likes.js';
 import { INTERCESSION_ID, INTERCESSION_START, INITIAL_INTERCESSION } from './intercession.js';
-import {adjacentServiceDate} from './service-dates.js';
+import {adjacentServiceDate, featuredBulletinDate} from './service-dates.js';
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status,
@@ -130,7 +130,8 @@ function formatBulletin(row) {
 }
 
 export async function onRequestGet({ env, request, params = {} }) {
-  const date = Array.isArray(params.date) ? params.date[0] : params.date;
+  const requestedDate = Array.isArray(params.date) ? params.date[0] : params.date;
+  const date = requestedDate || featuredBulletinDate();
   if (date && !validDate(date)) return json({ error: 'invalid_date' }, 400);
   const db = env.DB;
   if (!db) return bulletinReadError(date, json, 'database_not_configured', 503);
