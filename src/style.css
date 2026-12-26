@@ -1023,11 +1023,21 @@ main.bulletin-revision3 {
   text-align: center;
   border-radius: 22px;
   border: 1px solid #e6d9c8;
-  background:
-    radial-gradient(ellipse at 50% 12%, rgba(244,215,154,.25), transparent 49%),
-    linear-gradient(160deg, #fffdfa 0%, #fbf5eb 53%, #f6f0e9 100%);
+  /* A real photograph of the New Year's Eve gathering at Vienna Rathausplatz.
+     No photo-wide colour filter: the text uses its own light card. */
+  background:#243344 url('https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Wien_-_Rathaus%2C_Silvester_2013_14.JPG/1280px-Wien_-_Rathaus%2C_Silvester_2013_14.JPG') center center / cover no-repeat;
 }
-.year-end-announcement-inner {width:100%;max-width:440px;margin:auto;}
+.year-end-announcement-inner {
+  width:100%;
+  max-width:440px;
+  margin:auto;
+  padding:clamp(25px,6vw,42px) clamp(18px,5vw,36px);
+  border-radius:20px;
+  background:rgba(255,251,245,.94);
+  box-shadow:0 12px 40px rgba(8,19,32,.24);
+  border:1px solid rgba(255,255,255,.82);
+  backdrop-filter:blur(2px);
+}
 .year-end-label {
   margin: 13px 0 13px;
   color: #94785f;
@@ -1056,3 +1066,23 @@ main.bulletin-revision3 {
 .year-end-start strong {font-weight:760;}
 .year-end-description {margin:10px 0 23px;color:#5a5360;font-size:clamp(17px,4.7vw,22px);font-weight:540;word-break:keep-all;}
 .year-end-bottom-cross {font-size:15px;opacity:.7;}
+
+.year-end-announcement .year-end-photo-credit {
+  margin:16px 0 0;
+  padding:5px 9px;
+  border-radius:7px;
+  color:#fff9ef;
+  background:rgba(21,27,34,.72);
+  text-align:center;
+  font-size:11px;
+  line-height:1.55;
+}
+.year-end-announcement .year-end-photo-credit a {
+  color:#fff9ef;
+  text-decoration:underline;
+  text-underline-offset:2px;
+}
+@media (max-width:480px) {
+  .year-end-announcement {min-height:510px;padding:24px 12px; background-position: center center;}
+  .year-end-announcement-inner {padding:28px 14px;}
+}
