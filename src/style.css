@@ -1012,3 +1012,47 @@ main.bulletin-revision3 {
   text-decoration:underline;
   text-underline-offset:2px;
 }
+
+/* December 31: simple New Year's Eve praise service announcement, no order list. */
+.year-end-announcement {
+  min-height: min(65vh, 590px);
+  display: grid;
+  place-items: center;
+  margin: 18px 0 42px;
+  padding: clamp(32px, 8vw, 60px) 18px;
+  text-align: center;
+  border-radius: 22px;
+  border: 1px solid #e6d9c8;
+  background:
+    radial-gradient(ellipse at 50% 12%, rgba(244,215,154,.25), transparent 49%),
+    linear-gradient(160deg, #fffdfa 0%, #fbf5eb 53%, #f6f0e9 100%);
+}
+.year-end-announcement-inner {width:100%;max-width:440px;margin:auto;}
+.year-end-label {
+  margin: 13px 0 13px;
+  color: #94785f;
+  letter-spacing: .18em;
+  font-size: .73em;
+  font-weight: 650;
+}
+.year-end-small-cross {display:block;color:#b99761;font-size:23px;line-height:1;}
+.year-end-announcement h2 {
+  margin:0;
+  color:#733246;
+  font-size:clamp(28px,8vw,43px);
+  font-weight:800;
+  letter-spacing:-.045em;
+  word-break:keep-all;
+  line-height:1.4;
+}
+.year-end-rule {
+  display:block;
+  width:58px;
+  height:2px;
+  margin:25px auto;
+  background:linear-gradient(90deg,transparent,#bd9564,transparent);
+}
+.year-end-start {margin:0;color:#2d3d50;font-size:clamp(21px,5.5vw,29px);}
+.year-end-start strong {font-weight:760;}
+.year-end-description {margin:10px 0 23px;color:#5a5360;font-size:clamp(17px,4.7vw,22px);font-weight:540;word-break:keep-all;}
+.year-end-bottom-cross {font-size:15px;opacity:.7;}
