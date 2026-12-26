@@ -2,7 +2,7 @@
 // bulletin and annual-schedule records. Do not treat other weekdays as Sundays.
 export const SPECIAL_SERVICES = Object.freeze({
   '2026-12-25': '성탄절 예배',
-  '2026-12-31': '송년예배',
+  '2026-12-31': '송구영신예배',
 });
 
 export function isValidCalendarDate(date) {
@@ -37,7 +37,7 @@ export function adjacentServiceDate(date, direction) {
   return dates[Math.max(0,Math.min(dates.length-1,index+(direction<0?-1:1)))];
 }
 
-/** Feature the Christmas bulletin on 24–25 December in Vienna local time.
+/** Choose the appropriate Christmas-week bulletin in Vienna local time.
  * An explicit date selected by the visitor always takes precedence.
  */
 export function featuredBulletinDate(now = new Date()) {
@@ -46,5 +46,8 @@ export function featuredBulletinDate(now = new Date()) {
   }).formatToParts(now);
   const fields = Object.fromEntries(local.map(part => [part.type,part.value]));
   const day = fields.year + '-' + fields.month + '-' + fields.day;
-  return day === '2026-12-24' || day === '2026-12-25' ? '2026-12-25' : null;
+  if (day === '2026-12-24' || day === '2026-12-25') return '2026-12-25';
+  if (day >= '2026-12-27' && day <= '2026-12-30') return '2026-12-27';
+  if (day === '2026-12-31') return '2026-12-31';
+  return null;
 }
