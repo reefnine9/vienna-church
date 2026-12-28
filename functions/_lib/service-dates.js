@@ -47,7 +47,7 @@ export function featuredBulletinDate(now = new Date()) {
   const fields = Object.fromEntries(local.map(part => [part.type,part.value]));
   const day = fields.year + '-' + fields.month + '-' + fields.day;
   if (day === '2026-12-24' || day === '2026-12-25') return '2026-12-25';
-  if (day >= '2026-12-27' && day <= '2026-12-30') return '2026-12-27';
-  if (day === '2026-12-31') return '2026-12-31';
+  if (day === '2026-12-27') return '2026-12-27';
+  if (day >= '2026-12-28' && day <= '2026-12-31') return '2026-12-31';
   return null;
 }
